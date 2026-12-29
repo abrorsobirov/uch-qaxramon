@@ -4,9 +4,9 @@ import os, sys, cv2, numpy as np
 S = sys.argv[1]
 # nom: fayl, markaz x, markaz y, radius x, radius y (surat kengligiga nisbatan)
 C = {'palov': ('palov1', .4792, .7993, .3952, .3979), 'kabob': ('kabob', .5575, .7531, .4096, .4112), 'shorva': ('shorva', .5614, 1.0079, .3079, .3079),
-     'mercimek': ('mercimek', .527, .26, .225, .225), 'pitsa': ('pitsa', .4849, .3775, .2943, .2927), 'lagmon': ('lagmon', .4898, .3275, .2884, .2771),
-     'mastava': ('mastava', .4882, .2836, .24, .2395), 'salat': ('palov1', .148, .232, .13, .13), 'pide': ('pide', .42, .98, .25, .25),
-     'iskandar': ('iskandar', .55, 1.13, .33, .33), 'choy': ('choy', .48, .43, .2, .2), 'manti': ('manti', .51, .29, .28, .28),
+     'mercimek': ('mercimek', .527, .26, .225, .225), 'pitsa': ('pitsa', .4849, .3775, .2943, .2927), 'lagmon': ('lagmon', .492, .335, .185, .18),
+     'mastava': ('mastava', .478, .284, .148, .148), 'salat': ('palov1', .148, .232, .13, .13), 'pide': ('pide', .625, .36, .25, .25),
+     'iskandar': ('iskandar', .47, .43, .115, .115), 'adana': ('adana', .5, .36, .29, .29), 'choy': ('choy', .48, .43, .2, .2), 'manti': ('manti', .545, .33, .175, .175),
      'baklava': ('baklava', .47, .38, .24, .24), 'somsa': ('somsa', .48, .44, .21, .21)}
 COOL = {'lagmon': .55, 'choy': .8, 'pide': .8, 'manti': .8}
 def grade(m, blue=1.):
@@ -36,3 +36,8 @@ m = cv2.resize(cv2.imread(f'{S}/ziravor.jpg'), (1200, 846), interpolation=cv2.IN
 mx, mn = m.max(2), m.min(2); al = np.clip((np.maximum(mx - .3, (mx - mn - .08) * 1.6)) / .16, 0, 1); al = cv2.GaussianBlur(al, (0, 0), .8)
 X, Y = np.meshgrid(np.linspace(-1, 1, 1200), np.linspace(-1, 1, 846)); al *= np.clip((1.02 - np.maximum(np.abs(X), np.abs(Y))) / .12, 0, 1)
 save('img/lagan/ziravor.webp', np.dstack([(m * 255).astype(np.uint8), (al * 255).astype(np.uint8)]), 62)
+
+# keng suratlar
+for n, w in {'stol': 1700, 'non': 1500}.items():
+    m = cv2.imread(f'{S}/{n}.jpg'); os.makedirs('img/joy', exist_ok=True)
+    for t, v in (('', w), ('-m', 800)): save(f'img/joy/{n}{t}.webp', grade(cv2.resize(m, (v, round(m.shape[0] * v / m.shape[1])), interpolation=cv2.INTER_AREA), .5), 74)

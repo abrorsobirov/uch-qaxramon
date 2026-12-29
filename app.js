@@ -4,8 +4,8 @@
   const KEYS = Object.keys(PLACES);
   const clock = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const HERO = { zamin: 'palov', istanbul: 'kabob', mashriq: 'shorva' };
-  const photo = (d, small) => `<img class="dish" src="img/taom/${small ? 'k/' : ''}${d}.webp" alt="" loading="lazy" decoding="async">`;
-  const lagan = (d, sizes, eager) => `<img class="dish" src="img/lagan/${d}.webp" srcset="img/lagan/${d}-m.webp 800w, img/lagan/${d}.webp 1400w" sizes="${sizes}" alt="" ${eager ? '' : 'loading="lazy" '}decoding="async">`;
+  const photo = (d, small) => `<img class="dish" width="200" height="200" src="img/taom/${small ? 'k/' : ''}${d}.webp" alt="" loading="lazy" decoding="async">`;
+  const lagan = (d, sizes, eager) => `<img class="dish" style="background-image:url(img/taom/k/${d}.webp)" src="img/lagan/${d}.webp" srcset="img/lagan/${d}-m.webp 800w, img/lagan/${d}.webp 1400w" sizes="${sizes}" alt="" ${eager ? '' : 'loading="lazy" '}decoding="async">`;
   const som = n => n.toString().replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0so‘m';
 
   // mayda gren naqshi, faqat bosh ekranda
@@ -55,13 +55,13 @@
   /* ---------- Taqqoslash va fikrlar ---------- */
   const span = p => p.closeGuess ? `${clock(p.open)} dan` : `${clock(p.open)}–${clock(p.close)}`;
   const rows = [['Taomi', 'food'], ['Muhiti', 'mood'], ['Xodimlari', 'staff']];
-  $('.cmp').innerHTML = `<table><thead><tr><td></td>${KEYS.map(k => `<th scope="col" style="--c:var(--copper)">${photo(HERO[k], 1)}<span>${PLACES[k].name}</span></th>`).join('')}</tr></thead><tbody>
+  $('.cmp').innerHTML = `<table><thead><tr><td></td>${KEYS.map(k => `<th scope="col" style="--c:var(--copper)"><a href="#${k}">${PLACES[k].name}</a></th>`).join('')}</tr></thead><tbody>
     <tr><th scope="row">Oshxonasi</th>${KEYS.map(k => `<td>${PLACES[k].kitchen}</td>`).join('')}</tr>
     <tr><th scope="row">Yandex bahosi</th>${KEYS.map(k => `<td><b>${PLACES[k].rate}</b> ${PLACES[k].count} ta baho</td>`).join('')}</tr>
-    ${rows.map(([t, f]) => `<tr><th scope="row">${t}</th>${KEYS.map(k => `<td><b>${PLACES[k][f]}%</b><i class="bar" style="--v:${PLACES[k][f]}%;--c:var(--copper);--w:var(--bg-2)"></i></td>`).join('')}</tr>`).join('')}
+    ${rows.map(([t, f]) => `<tr><th scope="row">${t}</th>${KEYS.map(k => `<td${PLACES[k][f] === Math.max(...KEYS.map(x => PLACES[x][f])) ? ' class="best"' : ''}><b>${PLACES[k][f]}%</b><i class="bar" style="--v:${PLACES[k][f]}%;--c:var(--copper);--w:var(--bg-2)"></i></td>`).join('')}</tr>`).join('')}
     <tr><th scope="row">Ish vaqti</th>${KEYS.map(k => `<td>${span(PLACES[k])}</td>`).join('')}</tr>
     <tr><th scope="row">Bilib boring</th>${KEYS.map(k => `<td>${PLACES[k].know}</td>`).join('')}</tr>
-    <tr><th scope="row">Telefon</th>${KEYS.map(k => `<td>${PLACES[k].phones.map(([t, n]) => `<a href="tel:${t}">${n}</a>`).join('<br>') || 'Hali topilmadi'}</td>`).join('')}</tr></tbody></table>`;
+    <tr><th scope="row">Telefon</th>${KEYS.map(k => `<td>${PLACES[k].phones.map(([t, n]) => `<a href="tel:${t}">${n.replace(/ /g, '\u00a0').replace(/^(.{7})\u00a0/, '$1 ')}</a>`).join('<br>') || 'Hali topilmadi'}</td>`).join('')}</tr></tbody></table>`;
   $('.voices').innerHTML = KEYS.map(k => { const p = PLACES[k]; return `<div style="--w:var(--bg-2);--c:var(--copper)"><h3>${p.name}</h3>${p.reviews.map(([t, who]) => `<blockquote><p>${t}</p><footer>${who || 'Yandex Xarita mehmoni'}</footer></blockquote>`).join('')}<a href="${p.map}reviews/" target="_blank" rel="noopener">Yandex’da hammasini o‘qish</a></div>`; }).join('');
 
   /* ---------- Lokatsiya ---------- */
@@ -101,9 +101,7 @@
   $('#book-places').innerHTML = KEYS.map((k, i) => `<label style="--c:var(--copper);--w:var(--bg-2)"><input type="radio" name="place" id="b-${k}" value="${k}" ${i ? '' : 'checked'}><span>${PLACES[k].name}</span></label>`).join('');
   $('#b-date').min = $('#b-date').value = today();
   function drawTables() {
-    const n = +guests.value, k = bf.place.value, count = Math.ceil(n / 10); $('#b-out').textContent = n;
-    const box = $('.tables'); box.style.setProperty('--c', `var(--copper)`); box.dataset.n = count;
-    box.innerHTML = Array.from({ length: count }, (_, t) => { const seats = Math.floor(n / count) + (t < n % count ? 1 : 0); return `<svg viewBox="0 0 200 200">${Array.from({ length: seats }, (_, i) => `<g transform="rotate(${i * 360 / seats} 100 100)"><rect x="82" y="7" width="36" height="30" rx="13" fill="var(--c)"/></g>`).join('')}<circle cx="100" cy="100" r="68" fill="#4a2f1d"/><circle cx="100" cy="100" r="62" fill="none" stroke="var(--c)" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round"/>${Array.from({ length: seats }, (_, i) => `<g transform="rotate(${i * 360 / seats} 100 100)"><circle cx="100" cy="51" r="9" fill="#f3e7d3" stroke="#7d3f1b" stroke-width="2"/></g>`).join('')}<clipPath id="lg${t}"><circle cx="100" cy="100" r="38"/></clipPath><image x="62" y="62" width="76" height="76" clip-path="url(#lg${t})" href="img/taom/k/${PLACES[k].menu[t % 2 ? 1 : 0][1]}.webp"/></svg>`; }).join('');
+    $('#b-out').textContent = guests.value;
   }
   bf.addEventListener('input', drawTables); drawTables();
   bf.addEventListener('submit', e => {

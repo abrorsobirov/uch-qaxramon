@@ -32,7 +32,7 @@ const PLACES = {
       ['Bu restoranni juda yaxshi ko‘raman: taomlari mazali, hammasi yangi. Xodimlari xushmuomala.', 'Diana Azizova'],
       ['Eng sevimli joyim, doim shu yerda dam olaman va sizga ham tavsiya qilaman.', 'Bobur Bozorov']
     ],
-    menu: [['Adana kabob', 'kabob', 'Qiyma go‘sht, lavash, sumaxli piyoz', 62000], ['Iskandar kabob', 'iskandar', 'Yupqa go‘sht, pomidor sousi, qatiq', 72000], ['Pide', 'pide', 'Go‘shtli va pishloqli, ikki dona', 48000], ['Istanbul pitsa', 'pitsa', 'Pishloq, kolbasa, ko‘kat', 69000], ['Yasmiq sho‘rva', 'mercimek', 'Qizil yasmiq, limon', 28000], ['Baklava', 'baklava', 'Pistali, to‘qqiz bo‘lak', 45000]]
+    menu: [['Adana kabob', 'adana', 'Qiyma go‘sht, lavash, sumaxli piyoz', 62000], ['Iskandar kabob', 'iskandar', 'Yupqa go‘sht, pomidor sousi, qatiq', 72000], ['Pide', 'pide', 'Go‘shtli va pishloqli, ikki dona', 48000], ['Istanbul pitsa', 'pitsa', 'Pishloq, kolbasa, ko‘kat', 69000], ['Yasmiq sho‘rva', 'mercimek', 'Qizil yasmiq, limon', 28000], ['Baklava', 'baklava', 'Pistali, to‘qqiz bo‘lak', 45000]]
   },
   mashriq: {
     name: 'Al-Mashriq', dish: 'Sho‘rva', kitchen: 'Milliy taomlar', line: 'Tez, to‘yimli va hamyonbop tushlik uchun.',
