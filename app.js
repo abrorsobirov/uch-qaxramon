@@ -5,11 +5,12 @@ const App = (() => {
   const clock = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const stage = $('.stage');
 
-  $('.flat').innerHTML = KEYS.map(Art.hero).join('');
-  $('.names').innerHTML = KEYS.map(k => `<a href="#${k}" data-k="${k}" style="--c:var(--${k}-d)"><b>${PLACES[k].name}</b>${PLACES[k].dish}</a>`).join('');
+  // mayda gren naqshi
+  { const c = document.createElement('canvas'), n = c.width = c.height = 180, x = c.getContext('2d'), d = x.createImageData(n, n); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); stage.style.setProperty('--grain', `url(${c.toDataURL()})`); }
+  $('.names').innerHTML = KEYS.map(k => `<a href="#${k}" data-k="${k}" style="--c:var(--copper)"><b>${PLACES[k].name}</b>${PLACES[k].dish}</a>`).join('');
   stage.insertAdjacentHTML('beforeend', KEYS.map(k => {
     const p = PLACES[k];
-    return `<section class="panel world" id="${k}" style="--c:var(--${k}-d)"><div class="card">
+    return `<section class="panel world" id="${k}" style="--c:var(--copper)"><div class="card">
       <h2>${p.name}</h2><p class="line">${p.line}</p><p class="about">${p.about}</p>
       <dl class="facts"><div><dt>Yandex bahosi</dt><dd><big>${p.rate}</big>${p.count} ta baho</dd></div>
       <div><dt>Ochilishi</dt><dd><big>${clock(p.open)}</big>${p.closeGuess ? 'Yandex bo‘yicha' : clock(p.close) + ' gacha'}</dd></div>
@@ -27,11 +28,16 @@ const App = (() => {
   async function scene(start) {
     try {
       world = await start({
-        canvas: $('.sticky canvas'), stage, panels: $$('.panel', stage), onPick: go,
+        canvas: $('.sticky canvas'), stage, panels: $$('.panel', stage), onPick: go, onLost: poster,
         onHover: k => $$('.names a').forEach(a => a.classList.toggle('on', a.dataset.k === k))
       });
       stage.classList.add('ready');
-    } catch (e) { console.warn('3D sahna ochilmadi, chizilgan qahramonlar qoldi', e); }
+    } catch (e) { console.warn('3D sahna ochilmadi, oddiy rasm chiqdi', e); poster(); }
+  }
+  // 3D ishlamasa, shu sahnaning tayyor surati chiqadi
+  function poster() {
+    if (stage.classList.contains('nogl')) return; stage.classList.remove('ready'); stage.classList.add('nogl');
+    $('.sticky').insertAdjacentHTML('afterbegin', '<picture><source media="(max-aspect-ratio:17/20)" srcset="img/sahna-tik.webp"><img class="poster" src="img/sahna.webp" alt=""></picture>');
   }
   $$('.names a').forEach(a => {
     a.onclick = e => { e.preventDefault(); go(a.dataset.k); };
@@ -47,7 +53,6 @@ const App = (() => {
   function drawQuiz(focus) {
     const sc = score(), best = Math.max(...sc), lead = answers.length ? sc.indexOf(best) : -1, end = answers.length === QUIZ.length;
     [...trio.children].forEach((d, i) => { d.style.setProperty('--s', answers.length ? .72 + .34 * (sc[i] / best) : .9); d.classList.toggle('lead', i === lead); d.classList.toggle('gone', end && i !== lead); });
-    quiz.style.setProperty('--w', lead < 0 ? 'var(--home)' : `var(--${KEYS[lead]})`); quiz.style.setProperty('--c', lead < 0 ? 'var(--anor)' : `var(--${KEYS[lead]}-d)`);
     if (end) {
       const k = KEYS[lead], p = PLACES[k], why = answers.map((a, n) => [QUIZ[n][1][a][1][lead], QUIZ[n][1][a][2]]).filter(x => x[0] > 1).map(x => x[1]);
       q.innerHTML = `<h3 tabindex="-1">Sizning qahramoningiz: ${p.name}</h3><p>Chunki ${why.length > 1 ? why.slice(0, -1).join(', ') + ' va ' + why.at(-1) : why[0]}. ${p.about}</p><div class="acts"><a class="btn" href="#menyu-${k}">Menyuni ochish</a><button class="btn quiet" data-book="${k}">Stol bron qilish</button><button class="link" data-again>Boshidan boshlash</button></div>`;
@@ -67,14 +72,14 @@ const App = (() => {
   /* ---------- Taqqoslash va fikrlar ---------- */
   const span = p => p.closeGuess ? `${clock(p.open)} dan` : `${clock(p.open)}–${clock(p.close)}`;
   const rows = [['Taomi', 'food'], ['Muhiti', 'mood'], ['Xodimlari', 'staff']];
-  $('.cmp').innerHTML = `<table><thead><tr><td></td>${KEYS.map(k => `<th scope="col" style="--c:var(--${k}-d)">${Art.face(k)}<span>${PLACES[k].name}</span></th>`).join('')}</tr></thead><tbody>
+  $('.cmp').innerHTML = `<table><thead><tr><td></td>${KEYS.map(k => `<th scope="col" style="--c:var(--copper)">${Art.face(k)}<span>${PLACES[k].name}</span></th>`).join('')}</tr></thead><tbody>
     <tr><th scope="row">Oshxonasi</th>${KEYS.map(k => `<td>${PLACES[k].kitchen}</td>`).join('')}</tr>
     <tr><th scope="row">Yandex bahosi</th>${KEYS.map(k => `<td><b>${PLACES[k].rate}</b> ${PLACES[k].count} ta baho</td>`).join('')}</tr>
-    ${rows.map(([t, f]) => `<tr><th scope="row">${t}</th>${KEYS.map(k => `<td><b>${PLACES[k][f]}%</b><i class="bar" style="--v:${PLACES[k][f]}%;--c:var(--${k}-d);--w:var(--${k})"></i></td>`).join('')}</tr>`).join('')}
+    ${rows.map(([t, f]) => `<tr><th scope="row">${t}</th>${KEYS.map(k => `<td><b>${PLACES[k][f]}%</b><i class="bar" style="--v:${PLACES[k][f]}%;--c:var(--copper);--w:var(--bg-2)"></i></td>`).join('')}</tr>`).join('')}
     <tr><th scope="row">Ish vaqti</th>${KEYS.map(k => `<td>${span(PLACES[k])}</td>`).join('')}</tr>
     <tr><th scope="row">Bilib boring</th>${KEYS.map(k => `<td>${PLACES[k].know}</td>`).join('')}</tr>
     <tr><th scope="row">Telefon</th>${KEYS.map(k => `<td>${PLACES[k].phones.map(([t, n]) => `<a href="tel:${t}">${n}</a>`).join('<br>') || 'Hali topilmadi'}</td>`).join('')}</tr></tbody></table>`;
-  $('.voices').innerHTML = KEYS.map(k => { const p = PLACES[k]; return `<div style="--w:var(--${k});--c:var(--${k}-d)"><h3>${p.name}</h3>${p.reviews.map(([t, who]) => `<blockquote><p>${t}</p><footer>${who || 'Yandex Xarita mehmoni'}</footer></blockquote>`).join('')}<a href="${p.map}reviews/" target="_blank" rel="noopener">Yandex’da hammasini o‘qish</a></div>`; }).join('');
+  $('.voices').innerHTML = KEYS.map(k => { const p = PLACES[k]; return `<div style="--w:var(--bg-2);--c:var(--copper)"><h3>${p.name}</h3>${p.reviews.map(([t, who]) => `<blockquote><p>${t}</p><footer>${who || 'Yandex Xarita mehmoni'}</footer></blockquote>`).join('')}<a href="${p.map}reviews/" target="_blank" rel="noopener">Yandex’da hammasini o‘qish</a></div>`; }).join('');
 
   /* ---------- Lokatsiya ---------- */
   const km = (a, b) => { const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r; return Math.hypot(x, y) * 6371; };
@@ -82,16 +87,16 @@ const App = (() => {
   const X = p => 16 + 70 * (p.lon - lons[0]) / (lons[2] - lons[0]), Y = p => 78 - 34 * (p.lat - 40.9965) / (41.0077 - 40.9965);
   const num = n => n.toFixed(1).replace('.', ',');
   $('.mapbox').innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M${west.map(k => `${X(PLACES[k])} ${Y(PLACES[k])}`).join('L')}" vector-effect="non-scaling-stroke"/></svg>` +
-    west.map(k => { const p = PLACES[k]; return `<a href="${p.map}" target="_blank" rel="noopener" style="left:${X(p)}%;top:${Y(p)}%;--c:var(--${k}-d);--w:var(--${k})">${Art.face(k)}<b>${p.name}</b></a>`; }).join('') +
+    west.map(k => { const p = PLACES[k]; return `<a href="${p.map}" target="_blank" rel="noopener" style="left:${X(p)}%;top:${Y(p)}%;--c:var(--copper);--w:var(--bg-2)">${Art.face(k)}<b>${p.name}</b></a>`; }).join('') +
     [0, 1].map(i => { const a = PLACES[west[i]], b = PLACES[west[i + 1]]; return `<span style="left:${(X(a) + X(b)) / 2}%;top:${(Y(a) + Y(b)) / 2}%">${num(km(a, b))} km</span>`; }).join('');
-  $('.spots').innerHTML = west.map(k => { const p = PLACES[k]; return `<div style="--c:var(--${k}-d)"><h3>${p.name}</h3><p>${p.address}<br>${p.area}, Namangan</p><p><a href="${p.map}" target="_blank" rel="noopener">Xaritada ochish</a> <a href="https://yandex.com/maps/?rtext=~${p.lat},${p.lon}&rtt=auto" target="_blank" rel="noopener">Yo‘l ko‘rsatish</a></p></div>`; }).join('');
+  $('.spots').innerHTML = west.map(k => { const p = PLACES[k]; return `<div style="--c:var(--copper)"><h3>${p.name}</h3><p>${p.address}<br>${p.area}, Namangan</p><p><a href="${p.map}" target="_blank" rel="noopener">Xaritada ochish</a> <a href="https://yandex.com/maps/?rtext=~${p.lat},${p.lon}&rtt=auto" target="_blank" rel="noopener">Yo‘l ko‘rsatish</a></p></div>`; }).join('');
   function time() {
     const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format().split(':').map(Number), t = h * 60 + m;
     const pc = v => Math.max(0, Math.min(100, (v - 360) / 1080 * 100));
     const on = KEYS.filter(k => t >= PLACES[k].open && t < PLACES[k].close), names = on.map(k => PLACES[k].name);
     const next = [...KEYS].sort((a, b) => PLACES[a].open - PLACES[b].open)[0];
     $('#now').textContent = `Namanganda soat ${clock(t)}. ` + (on.length === 3 ? 'Jadval bo‘yicha uchalasi ham ochiq.' : on.length ? `Jadval bo‘yicha ochiq: ${names.join(' va ')}.` : `Hozir uchalasi ham yopiq. Birinchi bo‘lib ${PLACES[next].name} ochiladi, soat ${clock(PLACES[next].open)} da.`);
-    $('.hours').innerHTML = KEYS.map(k => { const p = PLACES[k]; return `<div style="--c:var(--${k}-d)"><b>${p.name}</b><div class="track"><i style="left:${pc(p.open)}%;right:${100 - pc(p.close)}%" class="${p.closeGuess ? 'guess' : ''}"><span>${clock(p.open)}</span><span>${p.closeGuess ? '~' : ''}${clock(p.close)}</span></i>${t >= 360 ? `<em style="left:${pc(t)}%"></em>` : ''}</div></div>`; }).join('');
+    $('.hours').innerHTML = KEYS.map(k => { const p = PLACES[k]; return `<div style="--c:var(--copper)"><b>${p.name}</b><div class="track"><i style="left:${pc(p.open)}%;right:${100 - pc(p.close)}%" class="${p.closeGuess ? 'guess' : ''}"><span>${clock(p.open)}</span><span>${p.closeGuess ? '~' : ''}${clock(p.close)}</span></i>${t >= 360 ? `<em style="left:${pc(t)}%"></em>` : ''}</div></div>`; }).join('');
   }
   time(); setInterval(time, 30000);
 
@@ -111,12 +116,12 @@ const App = (() => {
 
   /* ---------- Bron ---------- */
   const bf = $('#book-form'), guests = $('#b-guests');
-  $('#book-places').innerHTML = KEYS.map((k, i) => `<label style="--c:var(--${k}-d);--w:var(--${k})"><input type="radio" name="place" id="b-${k}" value="${k}" ${i ? '' : 'checked'}><span>${PLACES[k].name}</span></label>`).join('');
+  $('#book-places').innerHTML = KEYS.map((k, i) => `<label style="--c:var(--copper);--w:var(--bg-2)"><input type="radio" name="place" id="b-${k}" value="${k}" ${i ? '' : 'checked'}><span>${PLACES[k].name}</span></label>`).join('');
   $('#b-date').min = $('#b-date').value = today();
   function drawTables() {
     const n = +guests.value, k = bf.place.value, count = Math.ceil(n / 10); $('#b-out').textContent = n;
-    const box = $('.tables'); box.style.setProperty('--c', `var(--${k}-d)`); box.dataset.n = count;
-    box.innerHTML = Array.from({ length: count }, (_, t) => { const seats = Math.floor(n / count) + (t < n % count ? 1 : 0); return `<svg viewBox="0 0 200 200">${Array.from({ length: seats }, (_, i) => `<g transform="rotate(${i * 360 / seats} 100 100)"><rect x="82" y="7" width="36" height="30" rx="13" fill="var(--c)"/></g>`).join('')}<circle cx="100" cy="100" r="68" fill="#fffdfb"/><circle cx="100" cy="100" r="62" fill="none" stroke="var(--c)" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round"/>${Array.from({ length: seats }, (_, i) => `<g transform="rotate(${i * 360 / seats} 100 100)"><circle cx="100" cy="51" r="9" fill="#fff" stroke="#1d4fa3" stroke-width="2"/></g>`).join('')}<svg x="66" y="66" width="68" height="68" viewBox="0 0 200 200">${Art.dishSvg(PLACES[k].menu[t % 2 ? 1 : 0][1])}</svg></svg>`; }).join('');
+    const box = $('.tables'); box.style.setProperty('--c', `var(--copper)`); box.dataset.n = count;
+    box.innerHTML = Array.from({ length: count }, (_, t) => { const seats = Math.floor(n / count) + (t < n % count ? 1 : 0); return `<svg viewBox="0 0 200 200">${Array.from({ length: seats }, (_, i) => `<g transform="rotate(${i * 360 / seats} 100 100)"><rect x="82" y="7" width="36" height="30" rx="13" fill="var(--c)"/></g>`).join('')}<circle cx="100" cy="100" r="68" fill="#4a2f1d"/><circle cx="100" cy="100" r="62" fill="none" stroke="var(--c)" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round"/>${Array.from({ length: seats }, (_, i) => `<g transform="rotate(${i * 360 / seats} 100 100)"><circle cx="100" cy="51" r="9" fill="#f3e7d3" stroke="#7d3f1b" stroke-width="2"/></g>`).join('')}<svg x="66" y="66" width="68" height="68" viewBox="0 0 200 200">${Art.dishSvg(PLACES[k].menu[t % 2 ? 1 : 0][1])}</svg></svg>`; }).join('');
   }
   bf.addEventListener('input', drawTables); drawTables();
   bf.addEventListener('submit', e => {
@@ -137,8 +142,8 @@ const App = (() => {
   const slots = n => n < 2 ? [[50, 50, 60]] : n < 3 ? [[28, 50, 42], [72, 50, 42]] : n < 5 ? [[27, 28, 38], [73, 28, 38], [27, 73, 38], [73, 73, 38]] : [[19, 27, 30], [50, 27, 30], [81, 27, 30], [19, 73, 30], [50, 73, 30], [81, 73, 30]];
   let cur = null;
   function openMenu(k) {
-    const p = PLACES[k]; cur = k; menu.style.cssText = `--c:var(--${k}-d);--w:var(--${k})`;
-    menu.innerHTML = `<div class="m-top"><div><a class="back" href="#${k}">Bosh sahifaga qaytish</a><h1 tabindex="-1">${p.name} menyusi</h1><p class="lead">Taomni bosing, u dasturxonga tushadi. Menyu va narxlar hozircha namuna.</p><nav class="seg" aria-label="Boshqa menyular">${KEYS.map(x => `<a href="#menyu-${x}" ${x === k ? 'aria-current="page"' : ''} style="--c:var(--${x}-d);--w:var(--${x})">${PLACES[x].name}</a>`).join('')}</nav></div>${Art.hero(k).replaceAll(`ik-${k}`, `im-${k}`)}</div>
+    const p = PLACES[k]; cur = k; menu.style.cssText = `--c:var(--copper);--w:var(--bg-2)`;
+    menu.innerHTML = `<div class="m-top"><div><a class="back" href="#${k}">Bosh sahifaga qaytish</a><h1 tabindex="-1">${p.name} menyusi</h1><p class="lead">Taomni bosing, u dasturxonga tushadi. Menyu va narxlar hozircha namuna.</p><nav class="seg" aria-label="Boshqa menyular">${KEYS.map(x => `<a href="#menyu-${x}" ${x === k ? 'aria-current="page"' : ''} style="--c:var(--copper);--w:var(--bg-2)">${PLACES[x].name}</a>`).join('')}</nav></div>${Art.hero(k).replaceAll(`ik-${k}`, `im-${k}`)}</div>
       <div class="m-body"><ul class="dishes">${p.menu.map(([n, d, about, cost], i) => `<li><button class="plate" data-add="${i}" aria-label="${n} qo‘shish">${Art.dishSvg(d)}</button><h2>${n}</h2><p>${about}</p><div class="buy"><b>${som(cost)}</b><span class="count" data-i="${i}"></span></div></li>`).join('')}</ul>
       <aside class="cart" id="savat"><h2>Dasturxoningiz</h2><div class="cloth" aria-hidden="true"></div><ul class="lines"></ul><p class="sum" aria-live="polite"></p>
         <form id="order-form" novalidate><fieldset><legend>Qanday olasiz?</legend><div class="seg"><label><input type="radio" name="way" id="o-take" value="Olib ketaman" checked><span>Olib ketaman</span></label><label><input type="radio" name="way" id="o-bring" value="Yetkazib bering"><span>Yetkazib bering</span></label></div></fieldset>
@@ -186,5 +191,5 @@ const App = (() => {
     dispatchEvent(new Event('scroll'));
   }
   addEventListener('hashchange', route); if (location.hash) route();
-  return { scene };
+  return { scene, poster };
 })();

@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Uch Qahramon: Namangandagi uchta top restoran (Zamin, Istanbul, Al-Mashriq) uchun 3D lending sahifa. Mehmon uch savol bilan o‘ziga mos restoranni topadi, taqqoslaydi, fikr va lokatsiyani ko‘radi, har birining menyusidan savat yig‘adi, bron va buyurtma matnini tayyorlaydi. Ochiq rangli, o‘yinchoqsimon 3D uslub.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Namangandagi 3 ta top restoran bir joyda: Zamin, Istanbul va Al-Mashriq.">
-<meta name="theme-color" content="#ffd3bd">
+<meta name="theme-color" content="#14100D">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
   <a class="btn" href="#bron">Stol bron<span> qilish</span></a></header>
 <main id="home">
   <div class="stage" id="bosh">
-    <div class="rail"><div class="sticky"><div class="flat" aria-hidden="true"></div><canvas aria-label="Uch qahramon 3D sahnada: Zamin palov, Istanbul kabob, Al-Mashriq sho‘rva ko‘tarib turibdi" role="img"></canvas></div></div>
+    <div class="rail"><div class="sticky"><canvas aria-label="Uch qahramon 3D sahnada: Zamin palov, Istanbul kabob, Al-Mashriq sho‘rva ko‘tarib turibdi" role="img"></canvas><div class="film" aria-hidden="true"></div></div></div>
     <section class="panel open">
       <h1>Uch Qahramon</h1>
       <p>Namangandagi 3 ta top restoran bir dasturxonda</p>
@@ -85,8 +85,7 @@
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script type="module">
-  import { start } from './scene.js';
-  App.scene(start);
+  import('./scene.js').then(m => App.scene(m.start), e => { console.warn(e); App.poster(); });
 </script>
 </body>
 </html>

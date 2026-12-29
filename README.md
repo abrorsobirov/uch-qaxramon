@@ -6,5 +6,8 @@ Build kerak emas. Mahalliy ko'rish: `python3 -m http.server`, keyin `http://loca
 
 - `data.js`: restoranlar, menyu, fikrlar, savollar. Menyu va narxlar hozircha namuna.
 - `SITE.telegram` (`data.js`): bot yoki akkaunt nomi yozilsa, buyurtma va bron Telegramda ochiladi. Bo'sh bo'lsa, hech narsa yuborilmaydi.
-- `scene.js`: 3D sahna (three.js). `art.js`: chizilgan taom va qahramonlar, 3D ochilmasa ham ishlaydi.
+- Ranglar: `style.css` boshidagi `:root` ichida 6 ta o'zgaruvchi. 3D sahna foni ham shulardan olinadi.
+- `scene.js`: 3D sahna va kamera. `food.js`: taomlar va PBR materiallar. `world.js`: kino rangi, aylanuvchi restoranlar, mangal, orqa fon. `art.js`: menyudagi chizilgan taomlar.
+- `tex/`: `tools/bake.py` yasagan teksturalar (1024 kompyuter, 512 telefon). `img/`: 3D ochilmaganda chiqadigan rasm.
 - Shriftlar: Dela Gothic One va Rubik (OFL). three.js: MIT.
+- HDRI: Poly Haven "apartment" (`@pmndrs/assets` orqali), CC0.

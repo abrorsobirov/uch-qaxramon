@@ -1,8 +1,12 @@
 import * as T from './vendor/three.module.min.js';
+import { loadEnvironment, loadMaterials, copperTray, bowl, bread, chunk } from './food.js';
+import { filmLook, restaurant, brazier, backdrop } from './world.js';
 
 /* 3D sahna: uch qahramon dasturxon ortida turadi, sahifa surilganda kamera ulardan biriga uchib boradi. */
 const KEYS = ['zamin', 'istanbul', 'mashriq'];
-const BG = ['#ffd3bd', '#dff0a8', '#bdebf3', '#ffd0df'].map(c => new T.Color(c));
+const css = n => new T.Color(getComputedStyle(document.documentElement).getPropertyValue(n).trim());
+// har bir dunyoning chirog'i: [asosiy rang, kuch, muhit burilishi]
+const MOOD = [['#ffd0a0', 3.3, 2.2], ['#ffc07a', 3.4, 2.7], ['#ffa066', 3.6, 1.6], ['#ffd58c', 3.3, 3.2]].map(([c, i, a]) => ({ c: new T.Color(c), i, a }));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rng = seed => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -19,7 +23,7 @@ const loadTex = (svg, w, h) => new Promise((ok, no) => {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 });
 
-const mat = (color, roughness = .55, extra = {}) => new T.MeshStandardMaterial({ color, roughness, ...extra });
+const mat = (color, roughness = .55, extra = {}) => new T.MeshPhysicalMaterial({ color, roughness, ...extra });
 const mesh = (geo, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 const ball = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new T.SphereGeometry(r, 32, 24), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
 const tube = (pts, r, m, seg = 24) => mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), seg, r, 14), m);
@@ -33,16 +37,13 @@ const scatter = (geo, m, n, place) => {
   for (let i = 0; i < n; i++) { d.scale.set(1, 1, 1); place(d, i); d.updateMatrix(); o.setMatrixAt(i, d.matrix); }
   return o;
 };
-const lump = (r, seed, color) => {
-  const g = new T.SphereGeometry(r, 26, 18), p = g.attributes.position, q = rng(seed), k = [q() * 9, q() * 9, q() * 9];
-  for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)), n = 1 + .16 * Math.sin(v.x / r * 3 + k[0]) * Math.cos(v.y / r * 3 + k[1]) + .1 * Math.sin(v.z / r * 5 + k[2]); p.setXYZ(i, v.x * n * 1.2, v.y * n * .8, v.z * n); }
-  g.computeVertexNormals(); return mesh(g, mat(color, .42));
-};
+let M; // realistik materiallar (food.js)
+const lump = (r, seed, color) => mesh(chunk(r, seed), color[1] > '9' ? mat(color, .5, { clearcoat: .35, clearcoatRoughness: .3 }) : M.meat);
 const herbs = (r, n, R, y) => scatter(new T.BoxGeometry(.045, .008, .018), mat('#4f9a2c', .7), n, d => { const a = r() * 6.28, s = Math.sqrt(r()) * R; d.position.set(Math.cos(a) * s, y(s), Math.sin(a) * s); d.rotation.set(r(), r() * 6, r()); });
 
 function buildDish(kind, tex) {
-  const g = new T.Group(), r = rng(kind.length * 77 + 5), glaze = mat('#fffaf0', .16);
-  const top = mat('#ffffff', .18, { map: tex });
+  const g = new T.Group(), r = rng(kind.length * 77 + 5), glaze = M.ceramic('#f3e6d0');
+  const top = M.ceramic('#ffffff', tex);
   g.add(mesh(new T.CylinderGeometry(1, .74, .12, 72), [glaze, top, glaze]));
   const rim = mesh(new T.TorusGeometry(.985, .032, 14, 90), glaze, 0, .055, 0); rim.rotation.x = Math.PI / 2; g.add(rim);
   if (kind === 'palov') {
@@ -62,13 +63,13 @@ function buildDish(kind, tex) {
     const G = new T.Group(); G.rotation.y = .42; g.add(G);
     [-.3, 0, .3].forEach((z, k) => {
       const s = mesh(new T.CylinderGeometry(.014, .014, 2.04, 8), mat('#cfd4d8', .25, { metalness: .8 }), 0, .2, z); s.rotation.z = Math.PI / 2; G.add(s);
-      for (let i = 0; i < 9; i++) { const o = ball(.118, mat(i % 2 ? '#7c3216' : '#8e3d1c', .4), -.56 + i * .14, .2, z, .86, 1, 1.02); G.add(o); if (i < 8) { const c = mesh(new T.TorusGeometry(.104, .014, 8, 20), mat('#3b1307', .6), -.49 + i * .14, .2, z); c.rotation.y = Math.PI / 2; G.add(c); } }
+      for (let i = 0; i < 9; i++) { const o = ball(.118, M.meat, -.56 + i * .14, .2, z, .86, 1, 1.02); G.add(o); if (i < 8) { const c = mesh(new T.TorusGeometry(.104, .014, 8, 20), mat('#3b1307', .6), -.49 + i * .14, .2, z); c.rotation.y = Math.PI / 2; G.add(c); } }
     });
     [[-.5, .5], [.55, -.46], [.68, -.2]].forEach(([x, z]) => { g.add(mesh(new T.CylinderGeometry(.13, .13, .06, 28), mat('#dd2a1c', .3), x, .12, z)); g.add(mesh(new T.CylinderGeometry(.1, .1, .062, 28), mat('#f4674b', .35), x, .122, z)); });
-    for (let i = 0; i < 6; i++) { const o = mesh(new T.TorusGeometry(.1 + i * .008, .012, 8, 28), mat('#c04a8c', .35), .34 + r() * .2, .13 + i * .01, .5 + r() * .08); o.rotation.x = 1.4 + r() * .3; g.add(o); }
+    for (let i = 0; i < 6; i++) { const o = mesh(new T.TorusGeometry(.1 + i * .008, .012, 8, 28), mat('#9a4058', .35), .34 + r() * .2, .13 + i * .01, .5 + r() * .08); o.rotation.x = 1.4 + r() * .3; g.add(o); }
     g.add(herbs(r, 60, .62, () => .13));
   } else {
-    g.add(mesh(new T.CylinderGeometry(.74, .7, .06, 60), mat('#d47c17', .12), 0, .07, 0));
+    g.add(mesh(new T.CylinderGeometry(.74, .7, .06, 60), mat('#d47c17', .14, { clearcoat: 1, clearcoatRoughness: .04 }), 0, .07, 0));
     g.add(scatter(new T.CylinderGeometry(1, 1, .006, 20), mat('#ffc94d', .08, { transparent: true, opacity: .75 }), 44, d => { const a = r() * 6.28, s = Math.sqrt(r()) * .66; d.position.set(Math.cos(a) * s, .102, Math.sin(a) * s); const k = .018 + r() * .05; d.scale.set(k, 1, k); }));
     [[-.34, -.24], [.28, .34], [-.34, .3], [.05, -.42]].forEach(([x, z], i) => { const o = lump(.15, i * 17 + 9, '#f7dd8c'); o.position.set(x, .13, z); g.add(o); });
     [[.36, -.2], [-.02, .5], [.5, .1], [-.56, .04]].forEach(([x, z]) => { const o = mesh(new T.CylinderGeometry(.1, .1, .07, 26), mat('#f06f13', .35), x, .13, z), q = mesh(new T.CylinderGeometry(.05, .05, .074, 20), mat('#ffa13f', .4), x, .131, z); o.rotation.z = q.rotation.z = .12; g.add(o, q); });
@@ -98,14 +99,14 @@ function buildTool(kind) {
 }
 
 function buildHead(key, L) {
-  const g = new T.Group(), skin = mat(L.skin, .55), shade = mat(L.shade, .55), dark = mat('#22110c', .5), white = mat('#fffaf0', .5);
+  const g = new T.Group(), skin = mat(L.skin, .55), shade = mat(L.shade, .55), dark = mat('#22110c', .5), white = mat('#f0e2ca', .5);
   g.add(ball(.62, skin, 0, 0, 0, .98, 1.06, .93));
   if (key !== 'mashriq') g.add(ball(.13, shade, -.62, -.02, 0, .7, 1, .8), ball(.13, shade, .62, -.02, 0, .7, 1, .8));
   g.add(ball(.115, shade, 0, -.08, .6, 1, key === 'mashriq' ? .75 : 1.1, .9));
   const pupils = new T.Group();
   [-.22, .22].forEach(x => {
     g.add(ball(.125, mat('#ffffff', .15), x, .1, .5, 1, 1.08, .6));
-    pupils.add(ball(.068, mat('#25120c', .1), x, .1, .565, 1, 1, .5), ball(.02, new T.MeshBasicMaterial({ color: '#fff' }), x + .025, .13, .605));
+    pupils.add(ball(.068, mat('#25120c', .1), x, .1, .565, 1, 1, .5), ball(.02, mat('#ffffff', .1, { emissive: '#ffffff' }), x + .025, .13, .605));
   });
   g.add(pupils); g.userData.pupils = pupils;
   const brow = (m, r, y = .3) => { const a = new T.Group(); [-1, 1].forEach(s => a.add(taper([V(s * .38, y - .05, .47), V(s * .24, y + .055, .55), V(s * .1, y + .02, .59)], r, m))); g.add(a); g.userData.brows = a; };
@@ -117,8 +118,8 @@ function buildHead(key, L) {
     for (let i = 0; i < 5; i++) g.add(taper([V((i - 2) * .16, -.5, .58 - Math.abs(i - 2) * .05), V((i - 2) * .15 + .03, -.72, .53 - Math.abs(i - 2) * .05), V((i - 2) * .09, -.95, .4)], .06, mat('#ffffff', .85)));
     [-1, 1].forEach(s => g.add(taper([V(0, -.2, .66), V(s * .18, -.24, .68), V(s * .4, -.36, .56)], .1, mat('#ffffff', .85))));
     smile(-.36, .63, .11);
-    const cap = mesh(new T.CylinderGeometry(.5, .63, .42, 4, 1), mat('#171a2b', .75), 0, .6, 0); cap.scale.set(1.12, 1, 1.12); cap.rotation.y = Math.PI / 4;
-    const round = mesh(new T.CylinderGeometry(.55, .6, .4, 40), mat('#171a2b', .75), 0, .56, 0), top = ball(.55, mat('#171a2b', .75), 0, .74, 0, 1, .28, 1); g.add(round, top);
+    const cap = mesh(new T.CylinderGeometry(.5, .63, .42, 4, 1), mat('#1d1410', .75), 0, .6, 0); cap.scale.set(1.12, 1, 1.12); cap.rotation.y = Math.PI / 4;
+    const round = mesh(new T.CylinderGeometry(.55, .6, .4, 40), mat('#1d1410', .75), 0, .56, 0), top = ball(.55, mat('#1d1410', .75), 0, .74, 0, 1, .28, 1); g.add(round, top);
     const band = mesh(new T.TorusGeometry(.6, .045, 12, 60), white, 0, .38, 0); band.rotation.x = Math.PI / 2; g.add(band);
     for (let i = 0; i < 8; i++) { const a = i * .785, p = new T.Group(); p.add(taper([V(0, -.12, 0), V(.09, .0, .01), V(.05, .12, .01), V(-.04, .1, .01), V(-.02, .03, .01)], .034, white, 30)); p.position.set(Math.sin(a) * .575, .56, Math.cos(a) * .575); p.rotation.y = a; g.add(p); }
   } else if (key === 'istanbul') {
@@ -128,7 +129,7 @@ function buildHead(key, L) {
     g.add(mesh(new T.CylinderGeometry(.6, .57, .3, 44), white, 0, .52, 0));
     [[0, .98, 0, .42], [-.36, .84, .1, .32], [.36, .84, .1, .32], [0, .86, .34, .32], [0, .86, -.3, .34], [-.24, .98, .24, .3], [.24, .98, .24, .3]].forEach(([x, y, z, r]) => g.add(ball(r, white, x, y, z)));
   } else {
-    const scarf = mat('#e02c7c', .7, { side: T.DoubleSide }), hair = mat('#22110c', .35);
+    const scarf = mat('#8f2a20', .7, { side: T.DoubleSide }), hair = mat('#22110c', .35);
     g.add(ball(.58, hair, 0, .2, -.09, 1.04, 1, .98));
     const hood = mesh(new T.SphereGeometry(.75, 44, 30, 0, 6.2832, 0, 1.9), scarf, 0, .06, -.14); hood.rotation.x = -.52; g.add(hood);
     g.add(ball(.62, scarf, 0, -.5, -.2, 1.15, .95, .8)); 
@@ -143,7 +144,7 @@ function buildHead(key, L) {
 
 function buildHero(key, cloth, plateTex) {
   const L = Art.looks[key], g = new T.Group(), s = L.flip ? -1 : 1;
-  const wrap = (u, v) => { const t = cloth.clone(); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(u, v); t.needsUpdate = true; return mat('#ffffff', .72, { map: t }); };
+  const wrap = (u, v) => { const t = cloth.clone(); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(u, v); t.needsUpdate = true; return mat('#ffffff', .78, { map: t, sheen: .5, sheenRoughness: .45, sheenColor: '#fff0dc' }); };
   const profile = [[0, -4], [1.26, -4], [1.2, -.7], [1.13, .1], [1.05, .7], [.88, 1.15], [.6, 1.42], [.3, 1.56], [0, 1.6]].map(p => new T.Vector2(...p));
   const body = mesh(new T.LatheGeometry(new T.SplineCurve(profile).getPoints(50), 64), wrap(7, 5)); body.scale.z = .78; g.add(body);
   const trim = mat(L.cloth[2], .7);
@@ -165,37 +166,46 @@ function buildHero(key, cloth, plateTex) {
   return g;
 }
 
-function buildTable(plateTex) {
-  const g = new T.Group();
-  const cloth = mesh(new T.BoxGeometry(18, .5, 2.6), mat('#fff3dc', .85), 0, -1.35, 2.2); g.add(cloth);
-  for (let i = -20; i <= 20; i++) { const d = mesh(new T.OctahedronGeometry(.13), mat(i % 2 ? '#1d4fa3' : '#e2351f', .7), i * .42, -1.33, 3.5); d.scale.set(1, 1.35, .12); g.add(d); }
-  const crust = mat('#c9762a', .6), crumb = mat('#e8a94e', .65), seed = mat('#fff1cf', .7);
-  const non = (x, z, r = .5) => { const n = new T.Group(); n.add(mesh(new T.CylinderGeometry(r * .7, r * .8, .08, 40), crumb, 0, .02, 0)); const t = mesh(new T.TorusGeometry(r * .8, r * .24, 18, 44), crust, 0, .06, 0); t.rotation.x = Math.PI / 2; t.scale.z = .8; n.add(t); const q = rng(9); n.add(scatter(new T.SphereGeometry(.018, 6, 5), seed, 60, d => { const a = q() * 6.28, s = q() * r * .62; d.position.set(Math.cos(a) * s, .07, Math.sin(a) * s); })); n.position.set(x, -1.05, z); return n; };
-  const anor = (x, z, r = .26) => { const n = new T.Group(); n.add(ball(r, mat('#c4122f', .28), 0, 0, 0, 1, .92, 1)); for (let i = 0; i < 6; i++) { const c = mesh(new T.ConeGeometry(.035, .12, 8), mat('#d9502f', .5), Math.cos(i * 1.047) * .055, r + .02, Math.sin(i * 1.047) * .055); c.rotation.set(Math.sin(i * 1.047) * .4, 0, -Math.cos(i * 1.047) * .4); n.add(c); } n.position.set(x, -1.1 + r * .92, z); return n; };
-  const uzum = (x, z) => { const n = new T.Group(), q = rng(23), m = mat('#5c1a57', .2); for (let i = 0; i < 26; i++) n.add(ball(.09, m, (q() - .5) * .62, .05 + q() * .2, (q() - .5) * .36)); n.position.set(x, -1.06, z); return n; };
-  const choynak = (x, z) => { const n = new T.Group(), b = mat('#1d4fa3', .14), w = mat('#fffaf0', .14); n.add(ball(.36, b, 0, .3, 0, 1, .86, 1), ball(.2, w, 0, .56, 0, 1, .4, 1), ball(.055, b, 0, .68, 0)); n.add(tube([V(.28, .24, 0), V(.48, .3, 0), V(.58, .54, 0)], .06, b)); n.add(tube([V(-.28, .46, 0), V(-.56, .48, 0), V(-.54, .18, 0), V(-.28, .14, 0)], .042, b)); for (let i = 0; i < 9; i++) { const a = i * .698; n.add(ball(.05, w, Math.cos(a) * .355, .3, Math.sin(a) * .355, 1, 1.5, 1)); } n.position.set(x, -1.1, z); return n; };
-  g.add(non(-1.6, 2.5), non(-1.05, 2.75, .4), anor(1.45, 2.45), anor(1.85, 2.7, .22), anor(-4.6, 2.5), non(4.75, 2.5, .46), uzum(2.05, 2.25), choynak(-4.05, 2.2), choynak(5.5, 2.3), uzum(-5.2, 2.6));
+function buildTable(band) {
+  const g = new T.Group(), top = -1.1;
+  // yumaloq qirrali qalin taxta
+  const sh = new T.Shape(), D = 4.9, h = .34, r = .09; sh.moveTo(0, r); sh.quadraticCurveTo(0, 0, r, 0); sh.lineTo(D - r, 0); sh.quadraticCurveTo(D, 0, D, r); sh.lineTo(D, h - r); sh.quadraticCurveTo(D, h, D - r, h); sh.lineTo(r, h); sh.quadraticCurveTo(0, h, 0, h - r);
+  const geo = new T.ExtrudeGeometry(sh, { depth: 44, bevelEnabled: false, curveSegments: 8 }); geo.rotateY(-Math.PI / 2); geo.translate(22, top - h, .55);
+  const p = geo.attributes.position, n = geo.attributes.normal, u = geo.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i), Math.abs(n.getZ(i)) > .7 ? p.getY(i) + 5.45 : p.getZ(i));
+  g.add(mesh(geo, M.wood));
+  const add = (o, x, z, y = 0, ry = 0, k = 1) => { o.position.set(x, top + y, z); o.rotation.y = ry; o.scale.setScalar(k); g.add(o); return o; };
+  g.userData.tray = add(copperTray(M), 0, 3.45);
+  g.userData.side = [add(bowl(M, band, 'shorva'), -2.45, 3.7, 0, .4, 1.05), add(bowl(M, band, 'sous'), 2.35, 3.95, 0, 2, .92)];
+  add(bread(M, 1), -4.15, 3.6, 0, .5, 1.05); const lean = add(bread(M, 2), -3.75, 2.75, .2, 1.4, .95); lean.rotation.x = .16; add(bread(M, 3), 6.5, 3.4, 0, 2.2, 1.08);
+  const anor = (r = .3) => { const o = new T.Group(); o.add(ball(r, mat('#b80f28', .36, { clearcoat: .7, clearcoatRoughness: .18 }), 0, r * .92, 0, 1, .92, 1)); for (let i = 0; i < 6; i++) { const c = mesh(new T.ConeGeometry(.04, .14, 8), mat('#c9502c', .6), Math.cos(i * 1.047) * .06, r * 1.86, Math.sin(i * 1.047) * .06); c.rotation.set(Math.sin(i * 1.047) * .45, 0, -Math.cos(i * 1.047) * .45); o.add(c); } return o; };
+  add(anor(), -5.7, 3.1); add(anor(.25), -5.25, 3.65); 
+  const uzum = new T.Group(), q = rng(23), berry = mat('#4a1626', .3, { clearcoat: .6, clearcoatRoughness: .3, sheen: .5, sheenColor: '#c98a80' }); for (let i = 0; i < 30; i++) uzum.add(ball(.1, berry, (q() - .5) * .8, .09 + q() * .22, (q() - .5) * .46)); add(uzum, 3.35, 4.7, 0, .4);
+  const tea = new T.Group(), b = M.ceramic('#8c3a1a'), w = M.ceramic('#f3e6d0'); tea.add(ball(.4, b, 0, .34, 0, 1, .86, 1), ball(.22, w, 0, .63, 0, 1, .4, 1), ball(.06, b, 0, .76, 0), tube([V(.3, .27, 0), V(.53, .33, 0), V(.64, .6, 0)], .066, b), tube([V(-.31, .52, 0), V(-.62, .54, 0), V(-.6, .2, 0), V(-.31, .15, 0)], .046, b)); for (let i = 0; i < 9; i++) { const a = i * .698; tea.add(ball(.055, w, Math.cos(a) * .393, .34, Math.sin(a) * .393, 1, 1.5, 1)); }
+  const fire = add(brazier(M, chunk), 4.35, 3.1, 0, -.18); g.userData.fire = fire;
+  add(tea, -6.9, 3.2, 0, .5, 1.1);
   return g;
 }
 
-export async function start({ canvas, stage, panels, onPick, onHover }) {
+export async function start({ canvas, stage, panels, onPick, onHover, onLost }) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-  renderer.toneMapping = T.NoToneMapping;
-  const [tz, ti, tm, p1, p2] = await Promise.all([...KEYS.map(k => loadTex(Art.textures.cloth(k), 368, 600)), loadTex(Art.textures.plate('#1d4fa3'), 1024, 1024), loadTex(Art.textures.plate('#0f7c86'), 1024, 1024)]);
+  const small = Math.min(innerWidth, screen.width) < 800;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
+  renderer.toneMapping = filmLook(); renderer.toneMappingExposure = 1.05;
+  const clothTex = k => loadTex(Art.textures.cloth(k), 368, 600), px = small ? 512 : 1024;
+  const [mats, env, tz, ti, tm, p1, p2, band] = await Promise.all([loadMaterials(small, small ? 4 : 8), loadEnvironment(renderer), ...KEYS.map(clothTex),
+    loadTex(Art.textures.plate('#7d3f1b'), px, px), loadTex(Art.textures.plate('#8c2f1c'), px, px), loadTex(Art.textures.band, px, px)]);
+  M = mats; await document.fonts.load('60px Dela').catch(() => {});
+  const BG = ['--bg', '--bg-2', '--bg', '--bg-2'].map(css);
   const scene = new T.Scene(); scene.background = BG[0].clone();
+  scene.environment = env; scene.environmentIntensity = .5; scene.environmentRotation.y = 2.2;
 
-  // yumshoq studiya yorug'ligi: lagan va po'latda aks etadi
-  const env = new T.Scene(); env.background = new T.Color('#6b5a55');
-  [[0, 6, 0, 8, .1, 8, '#ffffff', 5], [-7, 2, 3, .1, 6, 5, '#ffe2bd', 4], [7, 1, 2, .1, 5, 4, '#ffd0d8', 2.5]].forEach(([x, y, z, w, h, d, c, k]) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k) })); o.position.set(x, y, z); env.add(o); });
-  scene.environment = new T.PMREMGenerator(renderer).fromScene(env, .03).texture; scene.environmentIntensity = .55;
-  const key = new T.DirectionalLight('#fff1dd', 2.5); key.position.set(-5, 9, 9); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.normalBias = .03;
-  Object.assign(key.shadow.camera, { left: -8, right: 8, top: 7, bottom: -5, near: 1, far: 26 }); scene.add(key);
-  const fill = new T.DirectionalLight('#fff4ea', 1.15); fill.position.set(3, 2, 10); scene.add(fill);
-  const back = new T.DirectionalLight('#ffd9a8', 1.6); back.position.set(6, 5, -7); scene.add(back);
+  // iliq asosiy chiroq yondan, yengil kontur orqadan
+  const key = new T.DirectionalLight('#ffd3a1', 3.1); key.position.set(-9, 7.5, 6.5); key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1024 : 2048); key.shadow.radius = small ? 4 : 7; key.shadow.normalBias = .035; key.shadow.bias = -.0004;
+  Object.assign(key.shadow.camera, { left: -9, right: 9, top: 7, bottom: -6, near: 1, far: 30 }); scene.add(key);
+  const back = new T.DirectionalLight('#ffbe82', 3.2); back.position.set(6, 5, -7); scene.add(back);
 
   const heroes = [buildHero('zamin', tz, p1), buildHero('istanbul', ti, p1), buildHero('mashriq', tm, p2)];
-  const table = buildTable(); scene.add(table, ...heroes);
+  const table = buildTable(band); const place = KEYS.map(k => restaurant(k, PLACES[k].name, M)), sky = backdrop(small); scene.add(sky, table, ...heroes, ...place); let turn = 0, pace = 1;
 
   const cam = new T.PerspectiveCamera(30, 1, .1, 80), look = V(0, 0, 0);
   let W = 1, H = 1, tall = false, home = [], poses = [];
@@ -203,26 +213,27 @@ export async function start({ canvas, stage, panels, onPick, onHover }) {
     W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, W < 700 ? 1.6 : 1.75)); renderer.setSize(W, H, false);
     cam.aspect = W / H; tall = W / H < .85;
-    home = tall ? [[-1.42, 1.5, -1.7, .16], [0, -.35, .3, 0], [1.42, 1.5, -1.7, -.16]] : [[-3.15, 0, -.15, .16], [0, .12, .25, 0], [3.15, 0, -.15, -.16]];
+    home = tall ? [[-1.4, 1.0, -1.7, .16], [0, -.35, .3, 0], [1.4, 1.0, -1.7, -.16]] : [[-3.15, 0, -.15, .16], [0, .12, .25, 0], [3.15, 0, -.15, -.16]];
     heroes.forEach((h, i) => { h.position.set(home[i][0], home[i][1], home[i][2]); h.rotation.y = home[i][3]; });
-    table.position.z = tall ? -.2 : -.35;
+    table.position.z = tall ? -.5 : -.35; table.userData.tray.scale.setScalar(tall ? .74 : 1); table.userData.side.forEach((b, i) => { b.position.x = (i ? 1 : -1) * (tall ? 1.55 : 2.4); b.scale.setScalar(tall ? .74 : 1); });
     // [kamera, nishon, ekrandagi siljish x, y]
     const wide = Math.max(1, 1.75 / cam.aspect, cam.aspect / 1.55);
-    poses = [tall ? { c: V(0, 1.7, 17.6), t: V(0, 1.6, 0), o: [0, -.15] } : { c: V(0, 1.7, 14.1 * wide), t: V(0, 1.2, 0), o: [0, -.165] }];
+    poses = [tall ? { c: V(0, 6.2, 18.6), t: V(0, .9, .6), o: [0, -.125] } : { c: V(0, 6.3, 17.3 * wide), t: V(0, .75, .8), o: [0, -.128] }];
     heroes.forEach((h, i) => {
       const side = [-1, 1, -1][i], a = home[i][3] + side * .22, d = tall ? 15.5 : 9.6, p = V(home[i][0], home[i][1] + 1.0, home[i][2]);
-      poses.push({ c: V(p.x + Math.sin(a) * d, p.y + .5, p.z + Math.cos(a) * d), t: p, o: tall ? [0, .2] : [side * -.23, 0] });
+      poses.push({ c: V(p.x + Math.sin(a) * d, p.y + .5, p.z + Math.cos(a) * d), t: p, o: tall ? [0, .2] : [side * -.23, -.03] });
     });
     dirty = true;
   };
 
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 }, ray = new T.Raycaster();
   let hover = null, dirty = true, visible = true, intro = still ? 1 : 0, progress = 0, last = 0, focus = null;
-  const hit = e => { const b = canvas.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); const r = ray.intersectObjects(heroes, true)[0]; return r ? r.object.userData.hero : null; };
+  const hit = e => { const b = canvas.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); const r = ray.intersectObjects([...place, ...heroes], true)[0]; if (!r) return null; const k = r.object.userData.place; return k ? place[KEYS.indexOf(k)] : r.object.userData.hero; };
   addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; dirty = true; }, { passive: true });
   canvas.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const h = hit(e); if (h !== hover) { hover = h; canvas.style.cursor = h ? 'pointer' : ''; onHover?.(h?.userData.key || null); } });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); onLost?.(); });
   canvas.addEventListener('pointerleave', () => { hover = null; onHover?.(null); });
-  canvas.addEventListener('click', e => { const h = hit(e); if (h) { h.userData.spin = still ? 0 : 1; onPick(h.userData.key); } });
+  canvas.addEventListener('click', e => { const h = hit(e); if (h) { heroes[KEYS.indexOf(h.userData.key)].userData.spin = still ? 0 : 1; onPick(h.userData.key); } });
   new ResizeObserver(layout).observe(canvas); layout();
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; dirty = true; }).observe(stage);
   addEventListener('scroll', () => { dirty = true; }, { passive: true });
@@ -255,6 +266,20 @@ export async function start({ canvas, stage, panels, onPick, onHover }) {
     const ox = a.o[0] + (b.o[0] - a.o[0]) * f, oy = a.o[1] + (b.o[1] - a.o[1]) * f;
     cam.setViewOffset(W, H, ox * W, oy * H, W, H); cam.updateProjectionMatrix();
     scene.background.lerpColors(BG[i], BG[i + 1], f);
+    const ma = MOOD[i], mb = MOOD[i + 1]; key.color.lerpColors(ma.c, mb.c, f); key.intensity = ma.i + (mb.i - ma.i) * f; scene.environmentRotation.y = ma.a + (mb.a - ma.a) * f;
+    stage.style.setProperty('--film', Math.max(0, 1 - progress * 1.6).toFixed(3));
+    const sec = still ? 0 : now / 1000; sky.rotation.y = sec * .012 + mouse.sx * -.02; table.userData.fire.userData.tick(sec);
+    // restoranlar qahramonlar atrofida aylanadi: orqada balandroq, oldinda pastroq
+    pace += ((place.includes(hover) ? 0 : 1) - pace) * k; if (!still) turn += dt * .13 * pace;
+    const [rx, rz, yb, yf, size] = tall ? [1.6, 3.3, 2.5, .1, .66] : [6.0, 3.6, 1.75, .75, 1.15], ringOut = ease(Math.min(1, Math.max(0, progress * 1.7))), rise = still ? 1 : ease(Math.min(1, Math.max(0, intro * 1.6 - .6)));
+    place.forEach((b, n) => {
+      const an = turn + n * 2.0944 + (still ? .5236 : .3), zz = Math.sin(an), side = [1, -1, 1][n], own = tall ? 0 : Math.max(0, 1 - Math.abs(progress - n - 1) * 2);
+      if (own > 0 || ringOut >= 1) b.position.set(home[n][0] + side * 2.35, home[n][1] + 2.75 + Math.sin(sec * .9) * .06, home[n][2] + .3);
+      else b.position.set(Math.cos(an) * rx, yb + (yf - yb) * (zz + 1) / 2 + Math.sin(sec * .9 + n * 2) * .06, zz * rz + .4);
+      b.userData.s += ((hover === b ? 1.14 : 1) - b.userData.s) * k;
+      b.scale.setScalar(Math.max(.0001, (own > 0 ? ease(own) * .78 : (1 - ringOut) * size * rise) * b.userData.s));
+      b.visible = b.scale.x > .01; b.rotation.y = Math.atan2(cam.position.x - b.position.x, cam.position.z - b.position.z) + Math.sin(sec * .5 + n) * .16; b.rotation.x = .12;
+    });
     const near = Math.round(progress);
     heroes.forEach((h, n) => {
       const u = h.userData, t = now / 1000 + n * 1.7, inn = still ? 1 : out(Math.min(1, Math.max(0, (intro - .06 - [.16, 0, .32][n]) / .5)));

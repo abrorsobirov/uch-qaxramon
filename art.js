@@ -12,7 +12,7 @@ const Art = (() => {
   const pick = (r, a) => a[Math.floor(r() * a.length)];
 
   // Rishton uslubidagi ko'k naqshli lagan
-  const plate = (rim = '#1d4fa3') => `<circle cx="100" cy="100" r="98" fill="#fffaf0"/><circle cx="100" cy="100" r="94" fill="none" stroke="${rim}" stroke-width="2"/>
+  const plate = (rim = '#7d3f1b') => `<circle cx="100" cy="100" r="98" fill="#f3e7d3"/><circle cx="100" cy="100" r="94" fill="none" stroke="${rim}" stroke-width="2"/>
     ${many(28, i => `<g transform="rotate(${i * 360 / 28} 100 100)"><path d="M100 8q5 6 0 12q-5-6 0-12z" fill="${rim}"/><circle cx="110.500" cy="12" r="1.500" fill="${rim}"/></g>`)}
     <circle cx="100" cy="100" r="77" fill="none" stroke="${rim}" stroke-width="1.500"/><circle cx="100" cy="100" r="75" fill="#f3e9d6"/>`;
   const herbs = (r, n, R) => many(n, () => { const [x, y] = inDisc(r, R); return el(x, y, 2.6, 1.1, r() * 180, pick(r, ['#3f8f2f', '#67b13c'])); });
@@ -26,7 +26,7 @@ const Art = (() => {
         many(12, () => { const [x, y] = inDisc(r, 58); return `<circle cx="${f(x)}" cy="${f(y)}" r="3.200" fill="#f6dc93" stroke="#c98a25" stroke-width=".7"/>`; }) +
         many(12, () => { const [x, y] = inDisc(r, 58); return el(x, y, 2.8, 2, r() * 180, '#4b1420'); }) +
         many(9, i => { const a = i * 0.7 + r(), d = i ? 20 + r() * 12 : 0; return chunk(r, 97 + Math.cos(a * 1.2) * d, 97 + Math.sin(a * 1.2) * d, 1 + r() * .3); }) +
-        `<g transform="translate(131 72)"><circle r="14" fill="#f7ead0"/>${many(8, i => `<path d="M0 0Q4-7 0-14Q-4-7 0 0" fill="#fffaf0" stroke="#cfae7d" stroke-width=".8" transform="rotate(${i * 45})"/>`)}<circle r="2.500" fill="#b58a55"/></g>`;
+        `<g transform="translate(131 72)"><circle r="14" fill="#f7ead0"/>${many(8, i => `<path d="M0 0Q4-7 0-14Q-4-7 0 0" fill="#f3e7d3" stroke="#cfae7d" stroke-width=".8" transform="rotate(${i * 45})"/>`)}<circle r="2.500" fill="#b58a55"/></g>`;
     },
     kabob(r, n = 3, meat = ['#7d3014', '#93401c']) {
       return plate() + el(100, 106, 66, 50, -8, '#f0cd8d') + el(100, 104, 60, 44, -8, '#f8dfae') +
@@ -38,10 +38,10 @@ const Art = (() => {
             `<rect x="44" y="${y - 7}" width="110" height="3" rx="1.500" fill="#c9733d" opacity=".75"/>`;
         }) + '</g>' +
         `<g><circle cx="52" cy="142" r="13" fill="#d62a1e"/><circle cx="52" cy="142" r="9" fill="#ee5a3c"/><circle cx="148" cy="54" r="12" fill="#d62a1e"/><circle cx="148" cy="54" r="8" fill="#ee5a3c"/></g>` +
-        many(5, i => `<path d="M${120 + i * 7} 150a11 11 0 0 1 14 10" stroke="#a93472" stroke-width="2.500" fill="none"/>`) + herbs(r, 26, 60);
+        many(5, i => `<path d="M${120 + i * 7} 150a11 11 0 0 1 14 10" stroke="#93405c" stroke-width="2.500" fill="none"/>`) + herbs(r, 26, 60);
     },
     shorva(r, broth = '#d9851c', bits = true) {
-      return plate('#0f7c86') + `<circle cx="100" cy="100" r="70" fill="${broth}"/><circle cx="100" cy="100" r="64" fill="#fff" opacity=".1"/>` +
+      return plate('#8c2f1c') + `<circle cx="100" cy="100" r="70" fill="${broth}"/><circle cx="100" cy="100" r="64" fill="#fff" opacity=".1"/>` +
         many(28, () => { const [x, y] = inDisc(r, 60); return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2 + r() * 5)}" fill="#ffd257" opacity=".55"/>`; }) +
         (bits ? [[74, 82], [122, 126], [70, 124]].map(([x, y]) => `<path d="M${x - 15} ${y}Q${x - 8} ${y - 16} ${x + 8} ${y - 12}Q${x + 20} ${y + 2} ${x + 8} ${y + 13}Q${x - 10} ${y + 15} ${x - 15} ${y}z" fill="#f6dc8b" stroke="#c99b3b"/>`).join('') +
           [[118, 72], [96, 142], [140, 96]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10.500" fill="#ec6a12"/><circle cx="${x}" cy="${y}" r="5" fill="#ff9838"/>`).join('') + chunk(r, 100, 103, 1.7) + chunk(r, 128, 100, 1.1) : '') + herbs(r, 44, 60);
@@ -49,7 +49,7 @@ const Art = (() => {
     mercimek(r) { return dishes.shorva(r, '#e08a22', false) + `<path d="M64 108Q82 72 104 100T142 92" stroke="#b32710" stroke-width="5" fill="none" stroke-linecap="round"/><g transform="translate(130 130)"><circle r="17" fill="#ffd21f"/><circle r="13" fill="#ffec85"/>${many(8, i => `<path d="M0 0V-13" stroke="#ffd21f" stroke-width="1.500" transform="rotate(${i * 45})"/>`)}</g>`; },
     mastava(r) { return dishes.shorva(r, '#cf5a21') + many(70, () => { const [x, y] = inDisc(r, 60); return el(x, y, 3.4, 1.2, r() * 180, '#fff0c9'); }) + `<path d="M84 96q18-16 34 0q-4 20-22 14q-14-2-12-14z" fill="#fffdf6"/>`; },
     lagmon(r) {
-      return plate('#0f7c86') + `<circle cx="100" cy="100" r="70" fill="#c44b17"/>` +
+      return plate('#8c2f1c') + `<circle cx="100" cy="100" r="70" fill="#c44b17"/>` +
         many(26, () => { const [x, y] = inDisc(r, 34); const a = 14 + r() * 20; return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(a)}" ry="${f(a * .62)}" transform="rotate(${f(r() * 180)} ${f(x)} ${f(y)})" fill="none" stroke="${pick(r, ['#ffe7ad', '#f7d385', '#fff1c9'])}" stroke-width="4"/>`; }) +
         many(16, () => { const [x, y] = inDisc(r, 40); return `<rect x="${f(x)}" y="${f(y)}" width="12" height="5" rx="2" fill="${pick(r, ['#d3221a', '#3f8f2f', '#f0a21c'])}" transform="rotate(${f(r() * 180)} ${f(x)} ${f(y)})"/>`; }) +
         many(5, () => { const [x, y] = inDisc(r, 28); return chunk(r, x, y, .8); }) + herbs(r, 26, 58);
@@ -59,7 +59,7 @@ const Art = (() => {
         many(18, () => { const [x, y] = inDisc(r, 54); return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(9 + r() * 6)}" fill="none" stroke="#fff2f6" stroke-width="2.400"/>`; }) + herbs(r, 40, 62) + many(6, () => { const [x, y] = inDisc(r, 48); return `<circle cx="${f(x)}" cy="${f(y)}" r="4" fill="none" stroke="#2f7d25" stroke-width="2.500"/>`; });
     },
     pide(r) {
-      return plate('#0f7c86') + `<g transform="rotate(-32 100 100)">` + [76, 124].map(y => `<path d="M8 ${y}Q50 ${y - 32} 100 ${y - 25}T192 ${y}Q150 ${y + 32} 100 ${y + 25}T8 ${y}z" fill="#d18a35"/><path d="M26 ${y}Q60 ${y - 20} 100 ${y - 16}T174 ${y}Q140 ${y + 20} 100 ${y + 16}T26 ${y}z" fill="#a8371a"/>` +
+      return plate('#8c2f1c') + `<g transform="rotate(-32 100 100)">` + [76, 124].map(y => `<path d="M8 ${y}Q50 ${y - 32} 100 ${y - 25}T192 ${y}Q150 ${y + 32} 100 ${y + 25}T8 ${y}z" fill="#d18a35"/><path d="M26 ${y}Q60 ${y - 20} 100 ${y - 16}T174 ${y}Q140 ${y + 20} 100 ${y + 16}T26 ${y}z" fill="#a8371a"/>` +
         many(26, () => { const x = 40 + r() * 120, d = (r() - .5) * 20; return `<circle cx="${f(x)}" cy="${f(y + d)}" r="${f(2 + r() * 3)}" fill="${pick(r, ['#ffd75e', '#7a240f', '#3f8f2f', '#ffe9a6'])}"/>`; })).join('') + '</g>';
     },
     pitsa(r) {
@@ -68,7 +68,7 @@ const Art = (() => {
         many(4, i => `<path d="M100 20V180" stroke="#9c4a14" stroke-width="1.600" transform="rotate(${i * 45} 100 100)"/>`);
     },
     baklava(r) {
-      return plate('#0f7c86') + many(9, i => { const x = 100 + (i % 3 - 1) * 36, y = 100 + (Math.floor(i / 3) - 1) * 36; return `<g transform="translate(${x} ${y}) rotate(45)"><rect x="-13" y="-13" width="28" height="28" rx="2" fill="#8d4513"/><rect x="-15" y="-15" width="28" height="28" rx="2" fill="#e09a35"/><path d="M-13-7H11M-13 0H11M-13 6H11" stroke="#b96f1d" stroke-width="1.500"/><circle r="6.500" fill="#69a331"/><circle cx="-2" cy="-2" r="2.500" fill="#a5cf5f"/></g>`; });
+      return plate('#8c2f1c') + many(9, i => { const x = 100 + (i % 3 - 1) * 36, y = 100 + (Math.floor(i / 3) - 1) * 36; return `<g transform="translate(${x} ${y}) rotate(45)"><rect x="-13" y="-13" width="28" height="28" rx="2" fill="#8d4513"/><rect x="-15" y="-15" width="28" height="28" rx="2" fill="#e09a35"/><path d="M-13-7H11M-13 0H11M-13 6H11" stroke="#b96f1d" stroke-width="1.500"/><circle r="6.500" fill="#69a331"/><circle cx="-2" cy="-2" r="2.500" fill="#a5cf5f"/></g>`; });
     },
     manti(r) {
       const p = [[100, 100], ...Array.from({ length: 6 }, (_, i) => [100 + Math.cos(i * 1.047) * 44, 100 + Math.sin(i * 1.047) * 44])];
@@ -78,10 +78,10 @@ const Art = (() => {
       return plate() + [0, 120, 240].map(a => `<g transform="rotate(${a} 100 100) translate(100 64)"><path d="M0-32Q8-32 34 14Q38 26 26 27H-26Q-38 26-34 14Q-8-32 0-32z" fill="#b9651d"/><path d="M0-26Q6-24 28 14Q30 20 22 20H-22Q-30 20-28 14Q-6-24 0-26z" fill="#e79d3e"/><path d="M0-20L0 4M0 4L-22 17M0 4L22 17" stroke="#b9651d" stroke-width="2.500"/>${many(16, () => el((r() - .5) * 30, 2 + r() * 14, 1.8, 1, r() * 180, '#fff1cf'))}</g>`).join('');
     },
     choy() {
-      return `<circle cx="100" cy="100" r="80" fill="#fffaf0"/><circle cx="100" cy="100" r="76" fill="none" stroke="#1d4fa3" stroke-width="2"/>${many(16, i => `<path d="M100 27q9 7 0 16q-9-9 0-16z" fill="#1d4fa3" transform="rotate(${i * 22.5} 100 100)"/>`)}<circle cx="100" cy="100" r="54" fill="#93b23a"/><circle cx="100" cy="100" r="46" fill="#b5cd55"/><path d="M68 88a36 36 0 0 1 32-24" stroke="#eef6bd" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M104 118q14-12 24 0q-14 9-24 0z" fill="#557a1e"/>`;
+      return `<circle cx="100" cy="100" r="80" fill="#f3e7d3"/><circle cx="100" cy="100" r="76" fill="none" stroke="#7d3f1b" stroke-width="2"/>${many(16, i => `<path d="M100 27q9 7 0 16q-9-9 0-16z" fill="#7d3f1b" transform="rotate(${i * 22.5} 100 100)"/>`)}<circle cx="100" cy="100" r="54" fill="#a8872f"/><circle cx="100" cy="100" r="46" fill="#c9ab4a"/><path d="M68 88a36 36 0 0 1 32-24" stroke="#f3e3a8" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M104 118q14-12 24 0q-14 9-24 0z" fill="#557a1e"/>`;
     },
     iskandar(r) {
-      return plate('#0f7c86') + el(100, 100, 68, 60, 0, '#e8c07c') + many(15, i => `<path d="M${44 + (i % 5) * 24} ${64 + Math.floor(i / 5) * 26}q14-11 30 2q-2 14-16 13q-13-2-14-15z" fill="${pick(r, ['#7a3417', '#964822', '#5f2510'])}" stroke="#4a1a0a"/>`) +
+      return plate('#8c2f1c') + el(100, 100, 68, 60, 0, '#e8c07c') + many(15, i => `<path d="M${44 + (i % 5) * 24} ${64 + Math.floor(i / 5) * 26}q14-11 30 2q-2 14-16 13q-13-2-14-15z" fill="${pick(r, ['#7a3417', '#964822', '#5f2510'])}" stroke="#4a1a0a"/>`) +
         `<path d="M52 78Q82 62 98 88T146 84Q150 108 118 112T62 124Q40 104 52 78z" fill="#d23a16" opacity=".82"/><path d="M118 128q18-20 38-2q0 22-22 20q-20 0-16-18z" fill="#fffdf6"/><path d="M34 122l12 26 10-3-10-27zM150 44l14 20 8-6-14-19z" fill="#3f8f2f"/>` + herbs(r, 24, 55);
     }
   };
@@ -100,22 +100,22 @@ const Art = (() => {
     chomich: `<rect x="-6" y="-130" width="12" height="160" rx="6" fill="#d9dde0"/><path d="M-46-168H46Q44-118 0-118T-46-168z" fill="#eef0f1"/><ellipse cy="-168" rx="46" ry="13" fill="#d9851c" stroke="#d9dde0" stroke-width="5"/><circle cx="-14" cy="-169" r="6" fill="#ff9838"/><ellipse cx="14" cy="-167" rx="9" ry="4" fill="#f6dc8b"/>`
   };
   const looks = {
-    zamin: { dish: 'palov', tool: 'kapgir', cloth: ['#0d6142', '#ffc53a', '#fff3dc'], skin: '#e3a06b', shade: '#c67f4b' },
-    istanbul: { dish: 'kabob', tool: 'six', cloth: ['#0b91a8', '#fff3dc', '#e2351f'], skin: '#eab183', shade: '#cf8d5b' },
-    mashriq: { dish: 'shorva', tool: 'chomich', cloth: ['#ffb31f', '#d3186a', '#fff3dc'], skin: '#efb98c', shade: '#d69563', flip: true }
+    zamin: { dish: 'palov', tool: 'kapgir', cloth: ['#74401f', '#e0a043', '#f0dfc2'], skin: '#e3a06b', shade: '#c67f4b' },
+    istanbul: { dish: 'kabob', tool: 'six', cloth: ['#c4541c', '#f0dfc2', '#43200f'], skin: '#eab183', shade: '#cf8d5b' },
+    mashriq: { dish: 'shorva', tool: 'chomich', cloth: ['#dc9a30', '#7c2119', '#f0dfc2'], skin: '#efb98c', shade: '#d69563', flip: true }
   };
   const eyes = `<g class="eyes"><ellipse cx="172" cy="142" rx="13" ry="14" fill="#fff"/><ellipse cx="228" cy="142" rx="13" ry="14" fill="#fff"/><g class="pupils"><circle cx="172" cy="143" r="7.500" fill="#25120c"/><circle cx="228" cy="143" r="7.500" fill="#25120c"/><circle cx="174.500" cy="140" r="2.300" fill="#fff"/><circle cx="230.500" cy="140" r="2.300" fill="#fff"/></g></g>`;
   const heads = {
     zamin: L => `<path d="M134 150Q130 262 200 268Q270 262 266 150z" fill="#f4f0e8"/><rect x="134" y="82" width="132" height="126" rx="56" fill="${L.skin}"/><circle cx="131" cy="150" r="15" fill="${L.shade}"/><circle cx="269" cy="150" r="15" fill="${L.shade}"/>
       <path d="M134 160Q150 184 200 180Q250 184 266 160Q274 262 200 268Q126 262 134 160z" fill="#f4f0e8"/><path d="M160 214q6 28 20 38M200 216v42M240 214q-6 28-20 38" stroke="#d8d1c2" stroke-width="4" fill="none" stroke-linecap="round"/>
       ${eyes}<g class="brows" fill="#f4f0e8"><path d="M150 122q20-15 40 0l-3 10q-17-9-34 1z"/><path d="M210 122q20-15 40 0l-3 11q-17-10-34-1z"/></g><path d="M190 148q10-6 20 0q8 22-10 24q-18-2-10-24z" fill="${L.shade}"/><path d="M200 176q-20-10-44 14q24 14 44 2q20 12 44-2q-24-24-44-14z" fill="#fff"/><path d="M186 201q14 10 28 0q-3 13-14 13t-14-13z" fill="#a3322a"/>
-      <path d="M132 106L142 48Q200 26 258 48L268 106Q200 86 132 106z" fill="#171a2b"/><path d="M132 106Q200 86 268 106L266 92Q200 74 134 92z" fill="#fff3dc"/>${[158, 200, 242].map(x => `<path d="M${x} ${x === 200 ? 74 : 80}q-14-10-3-28q16 3 13 16q-3 9-10 5" fill="none" stroke="#fff3dc" stroke-width="5" stroke-linecap="round"/>`).join('')}`,
+      <path d="M132 106L142 48Q200 26 258 48L268 106Q200 86 132 106z" fill="#3a2417"/><path d="M132 106Q200 86 268 106L266 92Q200 74 134 92z" fill="#f0dfc2"/>${[158, 200, 242].map(x => `<path d="M${x} ${x === 200 ? 74 : 80}q-14-10-3-28q16 3 13 16q-3 9-10 5" fill="none" stroke="#f0dfc2" stroke-width="5" stroke-linecap="round"/>`).join('')}`,
     istanbul: L => `<rect x="134" y="72" width="132" height="150" rx="58" fill="${L.skin}"/><circle cx="131" cy="150" r="15" fill="${L.shade}"/><circle cx="269" cy="150" r="15" fill="${L.shade}"/><path d="M137 172Q150 224 200 224T263 172Q246 204 200 204T137 172z" fill="${L.shade}" opacity=".5"/>
       ${eyes}<g class="brows" fill="#23120d"><path d="M150 122q20-18 42 0l-2 9q-18-9-38 2z"/><path d="M208 122q22-18 42 0l-2 11q-20-11-38-2z"/></g><path d="M190 146q10-6 20 0q9 24-10 26q-19-2-10-26z" fill="${L.shade}"/>
       <path d="M200 178Q178 168 158 186Q142 196 134 178Q134 206 162 206Q186 206 200 192Q214 206 238 206Q266 206 266 178Q258 196 242 186Q222 168 200 178z" fill="#23120d"/><path d="M184 204q16 10 32 0q-3 11-16 11t-16-11z" fill="#a3322a"/>
-      <path d="M134 108Q118 92 128 70Q112 40 144 32Q158 4 192 16Q222-2 246 18Q284 20 276 58Q290 84 266 108Q258 84 200 88Q142 84 134 108z" fill="#fffaf0"/><path d="M134 110Q200 84 266 110V88Q200 64 134 88z" fill="#e7e0d2"/><path d="M168 66q-6-18 2-30M200 62V32M232 66q6-18-2-30" stroke="#d8d1c2" stroke-width="4" fill="none" stroke-linecap="round"/>`,
-    mashriq: L => `<path d="M118 260Q96 60 200 44Q304 60 282 260z" fill="#d3186a"/><path d="M136 150Q132 78 200 76Q268 78 264 150Q262 220 200 226Q138 220 136 150z" fill="${L.skin}"/><path d="M136 146Q138 96 200 92Q262 96 264 146Q272 74 200 66Q128 74 136 146z" fill="#23120d"/>
-      <path d="M126 130Q126 60 200 50Q274 60 274 130Q262 82 200 78Q138 82 126 130z" fill="#e93a83"/>${[[142, 92], [170, 68], [200, 62], [230, 68], [258, 92]].map(([x, y]) => `<g transform="translate(${x} ${y})">${many(5, i => `<circle cy="-5.500" r="4" fill="#fff3dc" transform="rotate(${i * 72})"/>`)}<circle r="3" fill="#ffb31f"/></g>`).join('')}
+      <path d="M134 108Q118 92 128 70Q112 40 144 32Q158 4 192 16Q222-2 246 18Q284 20 276 58Q290 84 266 108Q258 84 200 88Q142 84 134 108z" fill="#f3e7d3"/><path d="M134 110Q200 84 266 110V88Q200 64 134 88z" fill="#e7e0d2"/><path d="M168 66q-6-18 2-30M200 62V32M232 66q6-18-2-30" stroke="#d8d1c2" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    mashriq: L => `<path d="M118 260Q96 60 200 44Q304 60 282 260z" fill="#7c2119"/><path d="M136 150Q132 78 200 76Q268 78 264 150Q262 220 200 226Q138 220 136 150z" fill="${L.skin}"/><path d="M136 146Q138 96 200 92Q262 96 264 146Q272 74 200 66Q128 74 136 146z" fill="#23120d"/>
+      <path d="M126 130Q126 60 200 50Q274 60 274 130Q262 82 200 78Q138 82 126 130z" fill="#a03a28"/>${[[142, 92], [170, 68], [200, 62], [230, 68], [258, 92]].map(([x, y]) => `<g transform="translate(${x} ${y})">${many(5, i => `<circle cy="-5.500" r="4" fill="#f0dfc2" transform="rotate(${i * 72})"/>`)}<circle r="3" fill="#ffb31f"/></g>`).join('')}
       ${eyes}<g fill="none" stroke="#23120d" stroke-width="4" stroke-linecap="round"><path d="M157 136q14-14 30-2M243 136q-14-14-30-2M157 136l-6-5M243 136l6-5"/></g><g class="brows" fill="none" stroke="#23120d" stroke-width="6" stroke-linecap="round"><path d="M154 118q18-12 34-3M246 118q-18-12-34-3"/></g><path d="M193 160q7 9 14 0" fill="none" stroke="${L.shade}" stroke-width="5" stroke-linecap="round"/><circle cx="155" cy="172" r="11" fill="#f08a72" opacity=".6"/><circle cx="245" cy="172" r="11" fill="#f08a72" opacity=".6"/><path d="M176 184q24 7 48 0q-5 24-24 24t-24-24z" fill="#a3182f"/><path d="M182 186q18 5 36 0l-2 6q-16 4-32 0z" fill="#fff"/>
       <circle cx="128" cy="188" r="7" fill="#ffb31f"/><circle cx="272" cy="188" r="7" fill="#ffb31f"/>`
   };
@@ -125,7 +125,7 @@ const Art = (() => {
     return `<svg class="figure" viewBox="-60 -90 520 700" aria-hidden="true"><defs>${ikat(id, a, b, c)}</defs>
       ${mir(`<g class="arm"><g transform="translate(10 178)">${tools[L.tool]}</g><path d="M92 300L16 210" stroke="url(#${id})" stroke-width="68" stroke-linecap="round"/><path d="M34 234L12 206" stroke="${c}" stroke-width="70"/><circle cx="6" cy="190" r="30" fill="${L.skin}"/><path d="M-14 182h36M-14 194h36" stroke="${L.shade}" stroke-width="4" stroke-linecap="round"/></g>`)}
       <path d="M34 620Q22 330 84 268Q120 238 200 238T316 268Q378 330 366 620z" fill="url(#${id})"/>
-      <path d="M158 240L200 350L242 240z" fill="#fffaf0"/><path d="M150 240L194 360M250 240L206 360" stroke="${c}" stroke-width="14"/><rect x="172" y="200" width="56" height="58" rx="22" fill="${L.shade}"/>
+      <path d="M158 240L200 350L242 240z" fill="#f3e7d3"/><path d="M150 240L194 360M250 240L206 360" stroke="${c}" stroke-width="14"/><rect x="172" y="200" width="56" height="58" rx="22" fill="${L.shade}"/>
       <g class="head">${heads[key](L)}</g>
       <g class="shield"><ellipse cx="200" cy="452" rx="140" ry="136" fill="#1c0508" opacity=".28"/><svg x="68" y="306" width="264" height="264" viewBox="0 0 200 200">${dish(L.dish)}</svg>
       ${mir(`<path d="M340 330Q384 420 338 474" stroke="url(#${id})" stroke-width="58" fill="none" stroke-linecap="round"/><path d="M348 462L332 486" stroke="${c}" stroke-width="58"/><g fill="${L.skin}"><rect x="286" y="472" width="58" height="17" rx="8.500"/><rect x="280" y="490" width="62" height="17" rx="8.500"/><rect x="286" y="508" width="54" height="16" rx="8"/></g>`)}</g></svg>`;
@@ -135,7 +135,9 @@ const Art = (() => {
   const svgDoc = (w, h, vb, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vb}">${body}</svg>`;
   const textures = {
     cloth: key => svgDoc(368, 600, '0 0 92 150', ikat('t', ...looks[key].cloth).replace(/^<pattern[^>]*>/, '').replace('</pattern>', '')),
-    plate: rim => svgDoc(1024, 1024, '0 0 200 200', `<rect width="200" height="200" fill="#fffaf0"/>${plate(rim)}`)
+    // kosaning sirtidagi ko'k naqsh: aylana bo'ylab u, tubidan labiga v
+    band: svgDoc(1024, 1024, '0 0 200 200', `<rect width="200" height="200" fill="#f3e7d3"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<g transform="translate(${i * 20 + 10} 128)" fill="#7d3f1b"><path d="M0-22Q8-8 0 4Q-8-8 0-22z"/><path d="M-10-4Q-3-4-1 7Q-9 6-10-4zM10-4Q3-4 1 7Q9 6 10-4z"/><circle cx="10" cy="-16" r="2.200"/></g>`).join('')}<path d="M0 100H200M0 140H200" stroke="#7d3f1b" stroke-width="2"/><path d="M0 95H200" stroke="#8c2f1c" stroke-width="3.500"/>`),
+    plate: rim => svgDoc(1024, 1024, '0 0 200 200', `<rect width="200" height="200" fill="#f3e7d3"/>${plate(rim)}`)
   };
   return { dishSvg, hero, face, textures, looks };
 })();
