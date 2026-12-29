@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Uch Qahramon</title>
+<meta name="claude:search" content="Uch Qahramon: Namangandagi uchta top restoran (Zamin, Istanbul, Al-Mashriq) uchun 3D lending sahifa. Mehmon uch savol bilan o‘ziga mos restoranni topadi, taqqoslaydi, fikr va lokatsiyani ko‘radi, har birining menyusidan savat yig‘adi, bron va buyurtma matnini tayyorlaydi. Ochiq rangli, o‘yinchoqsimon 3D uslub.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Namangandagi 3 ta top restoran bir joyda: Zamin, Istanbul va Al-Mashriq.">
+<meta name="theme-color" content="#ffd3bd">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#zamin">Restoranlarga o‘tish</a>
+<header class="top at-open"><a class="brand" href="#bosh">Uch Qahramon</a>
+  <nav aria-label="Asosiy"><a href="#top3">Qahramoningizni toping</a><a href="#taqqoslash">Taqqoslash</a><a href="#fikrlar">Fikrlar</a><a href="#lokatsiya">Lokatsiya</a></nav>
+  <a class="btn" href="#bron">Stol bron<span> qilish</span></a></header>
+<main id="home">
+  <div class="stage" id="bosh">
+    <div class="rail"><div class="sticky"><div class="flat" aria-hidden="true"></div><canvas aria-label="Uch qahramon 3D sahnada: Zamin palov, Istanbul kabob, Al-Mashriq sho‘rva ko‘tarib turibdi" role="img"></canvas></div></div>
+    <section class="panel open">
+      <h1>Uch Qahramon</h1>
+      <p>Namangandagi 3 ta top restoran bir dasturxonda</p>
+      <div class="names"></div>
+    </section>
+  </div>
+
+  <section class="quiz" id="top3" aria-labelledby="quiz-h">
+    <div class="ask"><h2 id="quiz-h">Qahramoningizni toping</h2><div class="q" aria-live="polite"></div></div>
+    <div class="trio" aria-hidden="true"></div>
+  </section>
+
+  <section class="wrap" id="taqqoslash">
+    <h2>Uchtasini yonma-yon ko‘ring</h2>
+    <div class="cmp"></div>
+    <p class="note">Foizlar Yandex Xaritadagi sharhlarda ijobiy aytilganlar ulushi, 29-dekabr 2026 holatiga ko‘ra.</p>
+  </section>
+
+  <section class="reviews" id="fikrlar">
+    <div class="head"><h2>Mehmonlar nima deydi</h2><p>Yandex Xaritadan tanlab olingan yaxshi fikrlar, o‘zbekchaga tarjima qilingan. Hammasini, tanqidini ham, manbada o‘qing.</p></div>
+    <div class="voices"></div>
+  </section>
+
+  <section class="place" id="lokatsiya">
+    <div class="wrap">
+      <h2>Qayerda va hozir ochiqmi?</h2>
+      <p class="lead" id="now"></p>
+      <div class="mapbox"></div>
+      <div class="spots"></div>
+      <h3>Bugungi ish vaqti</h3>
+      <div class="hours"></div>
+      <p class="note">Zamin va Al-Mashriqning yopilish vaqti manbalarda turlicha, shuning uchun taxminiy ko‘rsatilgan. Kech borsangiz, oldindan aniqlang.</p>
+    </div>
+  </section>
+
+  <section class="book" id="bron">
+    <div class="wrap two">
+      <form id="book-form" novalidate>
+        <h2>Stol bron qiling</h2>
+        <p class="lead">Ikki kishilik kechki ovqatmi yoki katta oilaviy bayrammi, joyni oldindan ayting.</p>
+        <fieldset class="pick"><legend>Restoran</legend><div class="seg" id="book-places"></div></fieldset>
+        <label class="range" for="b-guests"><span>Mehmonlar soni</span><output id="b-out" for="b-guests">6</output><input id="b-guests" type="range" min="1" max="60" value="6"></label>
+        <div class="row"><label>Kun<input id="b-date" type="date" required></label><label>Soat<input id="b-time" type="time" step="900" value="19:00" required></label></div>
+        <div class="row"><label>Ismingiz<input id="b-name" autocomplete="name" required></label><label>Telefon<input id="b-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" required></label></div>
+        <p class="err" role="alert" hidden></p>
+        <button class="btn">Bron matnini tayyorlash</button>
+        <div class="done" tabindex="-1" hidden></div>
+      </form>
+      <div class="tables" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="wrap faq" id="savollar">
+    <h2>Bilib qo‘ying</h2>
+    <div class="qa">
+      <details open><summary>Nega aynan shu uchta restoran?</summary><p>Yandex Xaritada uchalasi ham 5,0 baho olgan va har birida mingdan ortiq baho bor. Restaurant Guru ham uchalasiga 4,8 bergan. Boshqa saytlarda baho pastroq uchraydi: masalan, Gorodwikida Istanbul 3,4 va Zamin 1,9 olgan, lekin u yerda sharhlar 20 tadan kam.</p></details>
+      <details><summary>Menyu va narxlar haqiqiymi?</summary><p>Hozircha namuna. Restoranlarning rasmiy menyusi ochiq manbalarda topilmadi. Haqiqiy menyu kelganda almashtiriladi.</p></details>
+      <details><summary>Buyurtma restoranga yetib boradimi?</summary><p>Hali yo‘q. Sahifa buyurtma va bron matnini tayyorlab beradi, lekin uni hech qayerga yubormaydi. Aniq javob uchun restoranga qo‘ng‘iroq qiling.</p></details>
+      <details><summary>Bu restoranlarning rasmiy saytimi?</summary><p>Yo‘q, bu mustaqil qo‘llanma. Rasmlar va qahramonlar shu sahifa uchun chizilgan, restoranlarning o‘z surati emas.</p></details>
+    </div>
+  </section>
+</main>
+<main id="menu" hidden></main>
+<footer><p class="big">Uch Qahramon</p><p>Namangandagi uchta top restoran uchun mustaqil qo‘llanma. Ma’lumotlar 29-dekabr 2026 da tekshirilgan.</p><nav aria-label="Menyular"></nav></footer>
+<script src="art.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script type="module">
+  import { start } from './scene.js';
+  App.scene(start);
+</script>
+</body>
+</html>
