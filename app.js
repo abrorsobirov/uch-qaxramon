@@ -69,6 +69,18 @@ const App = (() => {
   });
   drawQuiz();
 
+  /* ---------- Dasturxon ---------- */
+  const som = n => n.toString().replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0so‘m';
+  const dish = (d, small) => `<img src="img/taom/${small ? 'k/' : ''}${d}.webp" alt="" loading="lazy" decoding="async">`;
+  const leaf = (f, w, pos, turn) => `<img class="leaf" src="img/taom/${f}.webp" alt="" loading="lazy" style="width:${w}px;${pos};rotate:${turn}deg">`;
+  const tell = (k, list) => { const p = PLACES[k], items = `<ul class="offer">${list.map(i => { const [n, d, about, cost] = p.menu[i]; return `<li><a href="#menyu-${k}">${dish(d, 1)}<b>${n}</b><span class="cost">${som(cost)}</span><small>${about}</small></a></li>`; }).join('')}</ul>`;
+    return { head: `<h2 class="script">${p.name} dasturxoni</h2><p>${p.about}</p>`, items, act: `<p class="note">Menyu va narxlar hozircha namuna.</p><div class="acts"><a class="btn" href="#menyu-${k}">Menyuni ochish</a></div>` }; };
+  { const z = tell('zamin', [0, 2, 3, 4]), i = tell('istanbul', [0, 1, 2, 3, 4, 5]), m = tell('mashriq', [0, 1, 3, 4]);
+    const big = d => dish(d).replace('<img', '<img class="big-dish"');
+    $('.feast').innerHTML = `<div class="band">${big('palov')}${leaf('barg1', 360, 'left:33%;top:-46px', 24)}${leaf('barg2', 270, 'left:37%;bottom:-3%', -70)}<div class="tell">${z.head}${z.items}${z.act}</div></div>
+      <div class="band duo b2">${leaf('ziravor', 460, 'left:-90px;top:-30px', 20)}${leaf('barg2', 330, 'right:-40px;top:40px', 160)}<div class="tell">${i.head}</div><div class="pair">${dish('kabob')}${dish('iskandar')}</div>${i.items}${i.act}</div>
+      <div class="band right">${big('shorva')}${leaf('ziravor', 420, 'left:min(36%,520px);bottom:-60px', -30)}${leaf('barg1', 330, 'left:41%;top:-70px', 100)}<div class="tell">${m.head}${m.items}${m.act}</div></div>`; }
+
   /* ---------- Taqqoslash va fikrlar ---------- */
   const span = p => p.closeGuess ? `${clock(p.open)} dan` : `${clock(p.open)}–${clock(p.close)}`;
   const rows = [['Taomi', 'food'], ['Muhiti', 'mood'], ['Xodimlari', 'staff']];
@@ -103,7 +115,6 @@ const App = (() => {
   /* ---------- Saqlash, matn, nusxa ---------- */
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('uq-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('uq-' + k, JSON.stringify(v)); } catch {} } };
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const som = n => n.toString().replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0so‘m';
   const phoneOk = v => /^(998)?\d{9}$/.test(v.replace(/\D/g, ''));
   const fail = (form, msg, el) => { const p = $('.err', form); p.textContent = msg; p.hidden = !msg; $$('[aria-invalid]', form).forEach(x => x.removeAttribute('aria-invalid')); if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } return false; };
   function finish(box, title, text, k) {
@@ -121,7 +132,7 @@ const App = (() => {
   function drawTables() {
     const n = +guests.value, k = bf.place.value, count = Math.ceil(n / 10); $('#b-out').textContent = n;
     const box = $('.tables'); box.style.setProperty('--c', `var(--copper)`); box.dataset.n = count;
-    box.innerHTML = Array.from({ length: count }, (_, t) => { const seats = Math.floor(n / count) + (t < n % count ? 1 : 0); return `<svg viewBox="0 0 200 200">${Array.from({ length: seats }, (_, i) => `<g transform="rotate(${i * 360 / seats} 100 100)"><rect x="82" y="7" width="36" height="30" rx="13" fill="var(--c)"/></g>`).join('')}<circle cx="100" cy="100" r="68" fill="#4a2f1d"/><circle cx="100" cy="100" r="62" fill="none" stroke="var(--c)" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round"/>${Array.from({ length: seats }, (_, i) => `<g transform="rotate(${i * 360 / seats} 100 100)"><circle cx="100" cy="51" r="9" fill="#f3e7d3" stroke="#7d3f1b" stroke-width="2"/></g>`).join('')}<svg x="66" y="66" width="68" height="68" viewBox="0 0 200 200">${Art.dishSvg(PLACES[k].menu[t % 2 ? 1 : 0][1])}</svg></svg>`; }).join('');
+    box.innerHTML = Array.from({ length: count }, (_, t) => { const seats = Math.floor(n / count) + (t < n % count ? 1 : 0); return `<svg viewBox="0 0 200 200">${Array.from({ length: seats }, (_, i) => `<g transform="rotate(${i * 360 / seats} 100 100)"><rect x="82" y="7" width="36" height="30" rx="13" fill="var(--c)"/></g>`).join('')}<circle cx="100" cy="100" r="68" fill="#4a2f1d"/><circle cx="100" cy="100" r="62" fill="none" stroke="var(--c)" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round"/>${Array.from({ length: seats }, (_, i) => `<g transform="rotate(${i * 360 / seats} 100 100)"><circle cx="100" cy="51" r="9" fill="#f3e7d3" stroke="#7d3f1b" stroke-width="2"/></g>`).join('')}<image x="58" y="58" width="84" height="84" href="img/taom/k/${PLACES[k].menu[t % 2 ? 1 : 0][1]}.webp"/></svg>`; }).join('');
   }
   bf.addEventListener('input', drawTables); drawTables();
   bf.addEventListener('submit', e => {
@@ -144,7 +155,7 @@ const App = (() => {
   function openMenu(k) {
     const p = PLACES[k]; cur = k; menu.style.cssText = `--c:var(--copper);--w:var(--bg-2)`;
     menu.innerHTML = `<div class="m-top"><div><a class="back" href="#${k}">Bosh sahifaga qaytish</a><h1 tabindex="-1">${p.name} menyusi</h1><p class="lead">Taomni bosing, u dasturxonga tushadi. Menyu va narxlar hozircha namuna.</p><nav class="seg" aria-label="Boshqa menyular">${KEYS.map(x => `<a href="#menyu-${x}" ${x === k ? 'aria-current="page"' : ''} style="--c:var(--copper);--w:var(--bg-2)">${PLACES[x].name}</a>`).join('')}</nav></div>${Art.hero(k).replaceAll(`ik-${k}`, `im-${k}`)}</div>
-      <div class="m-body"><ul class="dishes">${p.menu.map(([n, d, about, cost], i) => `<li><button class="plate" data-add="${i}" aria-label="${n} qo‘shish">${Art.dishSvg(d)}</button><h2>${n}</h2><p>${about}</p><div class="buy"><b>${som(cost)}</b><span class="count" data-i="${i}"></span></div></li>`).join('')}</ul>
+      <div class="m-body"><ul class="dishes">${p.menu.map(([n, d, about, cost], i) => `<li><button class="plate" data-add="${i}" aria-label="${n} qo‘shish">${dish(d)}</button><h2>${n}</h2><p>${about}</p><div class="buy"><b>${som(cost)}</b><span class="count" data-i="${i}"></span></div></li>`).join('')}</ul>
       <aside class="cart" id="savat"><h2>Dasturxoningiz</h2><div class="cloth" aria-hidden="true"></div><ul class="lines"></ul><p class="sum" aria-live="polite"></p>
         <form id="order-form" novalidate><fieldset><legend>Qanday olasiz?</legend><div class="seg"><label><input type="radio" name="way" id="o-take" value="Olib ketaman" checked><span>Olib ketaman</span></label><label><input type="radio" name="way" id="o-bring" value="Yetkazib bering"><span>Yetkazib bering</span></label></div></fieldset>
         <label id="o-addr-l" hidden>Manzil<input id="o-addr" autocomplete="street-address"></label><label>Ismingiz<input id="o-name" autocomplete="name"></label><label>Telefon<input id="o-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67"></label>
@@ -167,7 +178,7 @@ const App = (() => {
   function drawCart(pop) {
     const k = cur, p = PLACES[k], c = cart(k), on = p.menu.map((_, i) => i).filter(i => c[i]), sl = slots(on.length);
     $$('.count', menu).forEach(s => { const i = s.dataset.i, n = p.menu[i][0]; s.innerHTML = c[i] ? `<button data-sub="${i}" aria-label="${n}, bitta kamaytirish"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button><span>${c[i]}</span><button data-add="${i}" aria-label="${n}, yana bitta"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg></button>` : `<button class="add" data-add="${i}">Qo‘shish</button>`; });
-    $('.cloth').innerHTML = on.length ? on.map((i, n) => `<div class="${i === pop ? 'pop' : ''}" style="left:${sl[n][0]}%;top:${sl[n][1]}%;width:${sl[n][2]}%">${Art.dishSvg(p.menu[i][1])}${c[i] > 1 ? `<b>${c[i]}</b>` : ''}</div>`).join('') : '<p>Hali bo‘sh. Biror taomni bosing.</p>';
+    $('.cloth').innerHTML = on.length ? on.map((i, n) => `<div class="${i === pop ? 'pop' : ''}" style="left:${sl[n][0]}%;top:${sl[n][1]}%;width:${sl[n][2]}%">${dish(p.menu[i][1], 1).replace('loading="lazy" ', '')}${c[i] > 1 ? `<b>${c[i]}</b>` : ''}</div>`).join('') : '<p>Hali bo‘sh. Biror taomni bosing.</p>';
     $('.lines').innerHTML = on.map(i => `<li><span>${p.menu[i][0]} × ${c[i]}</span><span>${som(p.menu[i][3] * c[i])}</span></li>`).join('');
     $('.sum').innerHTML = on.length ? `<span>Jami</span><b>${som(sum(k))}</b>` : ''; $('#order-form').hidden = !on.length;
     $('.mini').hidden = !on.length; $('.mini').textContent = `${qty(k)} ta taom, ${som(sum(k))}`;

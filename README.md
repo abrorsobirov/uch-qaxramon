@@ -11,3 +11,7 @@ Build kerak emas. Mahalliy ko'rish: `python3 -m http.server`, keyin `http://loca
 - `tex/`: `tools/bake.py` yasagan teksturalar (1024 kompyuter, 512 telefon). `img/`: 3D ochilmaganda chiqadigan rasm.
 - Shriftlar: Dela Gothic One va Rubik (OFL). three.js: MIT.
 - HDRI: Poly Haven "apartment" (`@pmndrs/assets` orqali), CC0.
+
+## Taom rasmlari
+
+`img/taom/` dagi tepadan ko'ringan taomlar fotosurat emas, `tools/dishes.js` dagi 3D modellardan tayyorlangan. Qayta chiqarish: `python3 -m http.server 8123`, keyin `node tools/render.mjs palov` va `python3 tools/dishes.py palov`. Haqiqiy surat kelsa, shu nomli faylni (va `img/taom/k/` dagi kichigini) almashtirish kifoya.

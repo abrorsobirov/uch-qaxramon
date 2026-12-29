@@ -2,9 +2,9 @@ import * as T from './vendor/three.module.min.js';
 import { EXRLoader } from './vendor/EXRLoader.js';
 
 /* Realistik dasturxon: hamma narsa MeshPhysicalMaterial. Teksturalar tools/bake.py bilan yasalgan. */
-const rng = seed => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+export const rng = seed => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const P = o => new T.MeshPhysicalMaterial(o);
-const wave = (x, y, z) => Math.sin(x * 1.9 + z * 1.3) * .5 + Math.sin(y * 2.7 - x * 1.1 + 1.7) * .3 + Math.sin(z * 4.1 + y * 2.2 + .6) * .2;
+export const wave = (x, y, z) => Math.sin(x * 1.9 + z * 1.3) * .5 + Math.sin(y * 2.7 - x * 1.1 + 1.7) * .3 + Math.sin(z * 4.1 + y * 2.2 + .6) * .2;
 
 export async function loadEnvironment(renderer) {
   const { default: uri } = await import('./hdri/apartment.exr.js');
@@ -38,13 +38,13 @@ export async function loadMaterials(small, aniso) {
   };
 }
 
-const planar = (g, k) => { const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) * k + .5, p.getZ(i) * k + .5); return g; };
-const warp = (g, fn) => { const p = g.attributes.position, v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); fn(v); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };
-const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
-const lathe = (pts, seg = 96, n = 60) => new T.LatheGeometry(new T.SplineCurve(pts.map(p => new T.Vector2(...p))).getPoints(n), seg);
-const many = (g, m, n, put) => { const o = new T.InstancedMesh(g, m, n), d = new T.Object3D(); o.castShadow = o.receiveShadow = true; for (let i = 0; i < n; i++) { d.scale.setScalar(1); d.rotation.set(0, 0, 0); put(d, i); d.updateMatrix(); o.setMatrixAt(i, d.matrix); } return o; };
+export const planar = (g, k) => { const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) * k + .5, p.getZ(i) * k + .5); return g; };
+export const warp = (g, fn) => { const p = g.attributes.position, v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); fn(v); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };
+export const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
+export const lathe = (pts, seg = 96, n = 60) => new T.LatheGeometry(new T.SplineCurve(pts.map(p => new T.Vector2(...p))).getPoints(n), seg);
+export const many = (g, m, n, put) => { const o = new T.InstancedMesh(g, m, n), d = new T.Object3D(); o.castShadow = o.receiveShadow = true; for (let i = 0; i < n; i++) { d.scale.setScalar(1); d.rotation.set(0, 0, 0); put(d, i); d.updateMatrix(); o.setMatrixAt(i, d.matrix); } return o; };
 // lathe tikuvida normal uzilmasin
-const seam = (g, seg) => { const n = g.attributes.normal, rows = n.count / (seg + 1); for (let j = 0; j < rows; j++) { const x = (n.getX(j) + n.getX(seg * rows + j)) / 2, y = (n.getY(j) + n.getY(seg * rows + j)) / 2, z = (n.getZ(j) + n.getZ(seg * rows + j)) / 2, l = Math.hypot(x, y, z) || 1; n.setXYZ(j, x / l, y / l, z / l); n.setXYZ(seg * rows + j, x / l, y / l, z / l); } return g; };
+export const seam = (g, seg) => { const n = g.attributes.normal, rows = n.count / (seg + 1); for (let j = 0; j < rows; j++) { const x = (n.getX(j) + n.getX(seg * rows + j)) / 2, y = (n.getY(j) + n.getY(seg * rows + j)) / 2, z = (n.getZ(j) + n.getZ(seg * rows + j)) / 2, l = Math.hypot(x, y, z) || 1; n.setXYZ(j, x / l, y / l, z / l); n.setXYZ(seg * rows + j, x / l, y / l, z / l); } return g; };
 
 export const chunk = (r, seed) => {
   const q = rng(seed * 137 + 11), k = q() * 20, g = new T.SphereGeometry(r, 40, 28);
