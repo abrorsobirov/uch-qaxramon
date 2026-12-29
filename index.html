@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Uch Qahramon</title>
-<meta name="claude:search" content="Uch Qahramon: Namangandagi uchta top restoran (Zamin, Istanbul, Al-Mashriq) uchun 3D lending sahifa. Mehmon uch savol bilan o‘ziga mos restoranni topadi, taqqoslaydi, fikr va lokatsiyani ko‘radi, har birining menyusidan savat yig‘adi, bron va buyurtma matnini tayyorlaydi. To‘q yashil fon, tepadan ko‘ringan 3D taomlar va aylanib turuvchi 3D sahna.">
+<meta name="claude:search" content="Uch Qahramon: Namangandagi uchta top restoran (Zamin, Istanbul, Al-Mashriq) uchun lending sahifa. Mehmon uch savol bilan o‘ziga mos restoranni topadi, taqqoslaydi, fikr va lokatsiyani ko‘radi, har birining menyusidan savat yig‘adi, bron va buyurtma matnini tayyorlaydi. To‘q yashil fon, tepadan olingan haqiqiy taom suratlari, qo‘lyozma sarlavhalar.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Namangandagi 3 ta top restoran bir joyda: Zamin, Istanbul va Al-Mashriq.">
 <meta name="theme-color" content="#12201A">
@@ -15,21 +15,20 @@
   <nav aria-label="Asosiy"><a href="#top3">Qahramoningizni toping</a><a href="#taqqoslash">Taqqoslash</a><a href="#fikrlar">Fikrlar</a><a href="#lokatsiya">Lokatsiya</a></nav>
   <a class="btn" href="#bron">Stol bron<span> qilish</span></a></header>
 <main id="home">
-  <div class="stage" id="bosh">
-    <div class="rail"><div class="sticky"><canvas aria-label="Uch qahramon 3D sahnada: Zamin palov, Istanbul kabob, Al-Mashriq sho‘rva ko‘tarib turibdi" role="img"></canvas><div class="film" aria-hidden="true"></div></div></div>
-    <section class="panel open">
-      <h1>Uch Qahramon</h1>
-      <p>Namangandagi 3 ta top restoran bir dasturxonda</p>
-      <div class="names"></div>
-    </section>
-  </div>
+  <section class="open" id="bosh">
+    <img class="spice" src="img/lagan/ziravor.webp" alt="">
+    <h1>Uch Qahramon</h1>
+    <p>Namangandagi 3 ta top restoran bir dasturxonda</p>
+    <div class="heroes"></div>
+    <div class="film" aria-hidden="true"></div>
+  </section>
+
+  <section class="feast" id="dasturxon" aria-label="Uch restoran"></section>
 
   <section class="quiz" id="top3" aria-labelledby="quiz-h">
     <div class="ask"><h2 id="quiz-h">Qahramoningizni toping</h2><div class="q" aria-live="polite"></div></div>
     <div class="trio" aria-hidden="true"></div>
   </section>
-
-  <section class="feast" id="dasturxon" aria-label="Uch restoran taomlari"></section>
 
   <section class="wrap" id="taqqoslash">
     <h2>Uchtasini yonma-yon ko‘ring</h2>
@@ -77,17 +76,14 @@
       <details open><summary>Nega aynan shu uchta restoran?</summary><p>Yandex Xaritada uchalasi ham 5,0 baho olgan va har birida mingdan ortiq baho bor. Restaurant Guru ham uchalasiga 4,8 bergan. Boshqa saytlarda baho pastroq uchraydi: masalan, Gorodwikida Istanbul 3,4 va Zamin 1,9 olgan, lekin u yerda sharhlar 20 tadan kam.</p></details>
       <details><summary>Menyu va narxlar haqiqiymi?</summary><p>Hozircha namuna. Restoranlarning rasmiy menyusi ochiq manbalarda topilmadi. Haqiqiy menyu kelganda almashtiriladi.</p></details>
       <details><summary>Buyurtma restoranga yetib boradimi?</summary><p>Hali yo‘q. Sahifa buyurtma va bron matnini tayyorlab beradi, lekin uni hech qayerga yubormaydi. Aniq javob uchun restoranga qo‘ng‘iroq qiling.</p></details>
-      <details><summary>Bu restoranlarning rasmiy saytimi?</summary><p>Yo‘q, bu mustaqil qo‘llanma. Rasmlar va qahramonlar shu sahifa uchun chizilgan, restoranlarning o‘z surati emas.</p></details>
+      <details><summary>Bu restoranlarning rasmiy saytimi?</summary><p>Yo‘q, bu mustaqil qo‘llanma. </p></details>
+      <details><summary>Taom suratlari shu restoranlarnikimi?</summary><p>Yo‘q, ular namuna. Suratlar <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>’dan olingan: Otabek Xatipov, Parnis Azimi, Elena Leya, Zayed Ahmed Zadu, Husien Bisky, Alexandra Tran, Artiom Vallat, Yoav Aziz, Engin Akyurt, Na Visky, Tamara Malaniy, Syed F Hashemi, Anju Ravindranath.</p></details>
     </div>
   </section>
 </main>
 <main id="menu" hidden></main>
 <footer><p class="big">Uch Qahramon</p><p>Namangandagi uchta top restoran uchun mustaqil qo‘llanma. Ma’lumotlar 29-dekabr 2026 da tekshirilgan.</p><nav aria-label="Menyular"></nav></footer>
-<script src="art.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
-<script type="module">
-  import('./scene.js').then(m => App.scene(m.start), e => { console.warn(e); App.poster(); });
-</script>
 </body>
 </html>

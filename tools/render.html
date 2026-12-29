@@ -1,6 +1,0 @@
-<!DOCTYPE html><meta charset="utf-8"><script src="../art.js"></script><script type="module">
-import { render, T, D, X } from './dishes.js';
-const load = svg => new Promise(ok => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d').drawImage(i, 0, 0, 1024, 1024); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; ok(t); }; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
-window.go = async (names, size) => render(names, size, { plate: await load(Art.textures.plate('#7d3f1b')), band: await load(Art.textures.band) });
-window.all = [...Object.keys(D), ...Object.keys(X)];
-</script>
