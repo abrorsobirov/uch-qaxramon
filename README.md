@@ -7,6 +7,10 @@ Namangandagi uchta top restoran (Zamin, Istanbul, Al-Mashriq) uchun lending sahi
 - `app.js`: sahifa, viktorina, bron, menyu va savat.
 - `img/taom/`: menyu suratlari, `img/taom/k/` kichik nusxasi, `img/lagan/` katta laganlar.
 
+## Vercel
+
+Statik sayt, build yo'q; sozlama `vercel.json` da. `main` yoki `master` branch bo'lmasa, Vercel GitHub'dagi asosiy (default) branchni chiqaradi. Menyu va narxlar haqiqiy bo'lguncha qidiruv tizimlariga yopiq: ochish uchun `vercel.json` dan `X-Robots-Tag` qatorini o'chiring.
+
 ## Suratlar
 
 Suratlar restoranlarniki emas, namuna. Hammasi Unsplash litsenziyasi bilan (bepul, tijoratda ham mumkin). Restoranning o'z surati kelsa, shu nomli faylni almashtirish kifoya. `tools/photos.py` asl suratlardan sayt rasmlarini kesib beradi.
